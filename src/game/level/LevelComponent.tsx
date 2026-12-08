@@ -6,6 +6,7 @@ import {
     CuboidCollider,
     RigidBody,
     TrimeshCollider,
+    useBeforePhysicsStep,
     useRapier,
   type IntersectionEnterPayload,
 } from '@react-three/rapier';
@@ -16,6 +17,7 @@ import Bomb from './Bomb';
 import Spring from './Spring';
 import * as THREE from 'three';
 import { CloudSea } from '../scene/Atmosphere';
+import { useFrame } from '@react-three/fiber';
 
 
 export const isPlayer = ({other}:IntersectionEnterPayload) =>
@@ -69,7 +71,11 @@ export default function LevelComponent({id}: {id: LevelId}) {
 
     const collect = (p:Pickup) => useGameStore.getState().collect(p.name)
 
-
+    useFrame((_, dt) => {
+        for (const p of level.pickups)
+            if (p.object.visible)
+                p.object.rotation.y += dt * 2
+    })
 
     return (
         <>

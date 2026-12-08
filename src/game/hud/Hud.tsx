@@ -4,9 +4,9 @@ import Link from "next/link"
 import { useEffect, useRef, useState } from "react"
 import { useGameStore } from "../store/gameStore"
 import { ArrowIcon, FallIcon, FlagIcon, HeroIcon, HomeIcon, PauseIcon, PlayIcon, RestartIcon, StarIcon } from "@/ui/icons"
-import { block, btnPrimary, btnSecondary, eyebrow, hudChip, keycap, logoText } from "@/ui/styles"
+import { block, btnPrimary, eyebrow, hudChip, keycap, logoText } from "@/ui/styles"
 import { LevelId, LEVELS, nextLevel } from "../level/level"
-
+import Confetti from "./Confetti"
 export const formatTime = (seconds: number) => {
     const s = Math.floor(seconds)
     return `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`
@@ -72,7 +72,7 @@ function PauseMenu({ levelId, onRestart }: { levelId: LevelId, onRestart: () => 
     )
 }
 
-function LevelComplete({ levelId, levelName, onRestart }: { levelId: LevelId, levelName: string, onRestart: () => void }) {
+function LevelComplete({ levelId, levelName }: { levelId: LevelId, levelName: string }) {
     const elapsed = useGameStore((s) => s.elapsed)
     const deaths = useGameStore((s) => s.deaths)
     const collected = useGameStore((s) => s.collected.size)
@@ -115,12 +115,11 @@ function LevelComplete({ levelId, levelName, onRestart }: { levelId: LevelId, le
                             <Link href={`/play/${next}`} onClick={() => useGameStore.getState().resetLevel()} className={btnPrimary}>
                                 Next level<ArrowIcon />
                             </Link>
-                            <button type="button" onClick={onRestart} className={btnSecondary}>Play again</button>
+                            <Link href="/" className="ml-1.5 p-2 font-bold underline underline-offset-4 hover:text-sky">Title</Link>
                         </>
                     ) : (
-                        <button type="button" onClick={onRestart} className={btnPrimary}>Play again</button>
+                        <Link href="/" className={btnPrimary}><HomeIcon />Title</Link>
                     )}
-                    <Link href="/" className="ml-1.5 p-2 font-bold underline underline-offset-4 hover:text-sky">Title</Link>
                 </div>
             </div>
         </div>
@@ -199,7 +198,9 @@ export default function Hud({ levelId, levelName, onRestart }: { levelId:LevelId
             </>}
 
             {paused && !complete && <PauseMenu levelId={levelId} onRestart={onRestart} />}
-            {complete && <LevelComplete levelId={levelId} levelName={levelName} onRestart={onRestart} />}
+            {/* Before LevelComplete so it falls behind the results card instead of over its text */}
+            {complete && <Confetti />}
+            {complete && <LevelComplete levelId={levelId} levelName={levelName} />}
         </div>
     )
 }

@@ -19,6 +19,11 @@ export type PlayerMotion = { velocity: THREE.Vector3, grounded: boolean, airTime
 const FOOT_TO_CENTER = PLAYER.halfHeight + PLAYER.radius
 const toCenter = ([x, y, z]: Vec3) => ({ x, y: y + FOOT_TO_CENTER, z})
 
+// Module-level so it keeps the same identity across renders. A new object would make
+// <RigidBody> re-apply its props, which copies the mesh's last drawn position back onto
+// the body and undoes any teleport made since (e.g. "Back to checkpoint" while paused).
+const USER_DATA = { type: "player" }
+
 const UP = new THREE.Vector3(0, 1, 0)
 const camForward = new THREE.Vector3()
 const camRight = new THREE.Vector3()
@@ -56,7 +61,7 @@ export default function Player({spawn}:{spawn:Vec3}) {
 
     useEffect(() => {
         return useGameStore.subscribe((s, prev) => {
-            if(s.deaths === prev.deaths || !body.current) return
+            if(s.respawns === prev.respawns || !body.current) return
             const p = toCenter(s.checkpoint ?? spawn)
             body.current.setTranslation(p, true)
             body.current.setNextKinematicTranslation(p)
@@ -147,7 +152,7 @@ export default function Player({spawn}:{spawn:Vec3}) {
                 type="kinematicPosition"
                 colliders={false}
                 position={[spawn[0], spawn[1] + FOOT_TO_CENTER, spawn[2]]}
-                userData={{type: "player"}}
+                userData={USER_DATA}
             >
                 <CapsuleCollider ref={collider} args={[PLAYER.halfHeight, PLAYER.radius]} />
                 <group ref={anchor} position={[0, -FOOT_TO_CENTER, 0]}>
