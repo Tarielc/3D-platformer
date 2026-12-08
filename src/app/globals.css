@@ -1,38 +1,47 @@
 @import "tailwindcss";
 
 @theme inline {
-  --font-sans: var(--font-inter), system-ui, sans-serif;
-  --font-display: var(--font-bricolage), var(--font-inter), sans-serif;
+  --font-sans: var(--font-nunito), system-ui, sans-serif;
+  --font-display: var(--font-fredoka), var(--font-nunito), sans-serif;
 }
 
+/* "Floating isles": misty forest greens, cream ink, gold pickups, a red-scarf accent. */
 @theme {
-  --color-abyss: #0b0c1c;
-  --color-night: #12142b;
-  --color-dusk: #1a1c3a;
-  --color-panel: #1c1f3f;
-  --color-raised: #262a52;
-  --color-line: #3a3f72;
-  --color-ink: #f4f1ff;
-  --color-muted: #c9caea;
-  --color-subtle: #a9aacf;
-  --color-sun: #ffc53d;
-  --color-sun-soft: #ffe08a;
-  --color-sun-deep: #b07d12;
-  --color-sun-ink: #1a1300;
+  --color-deep: #0e2a27;
+  --color-canopy: #0b231f;
+  --color-forest: #143834;
+  --color-stone: #1f4a44;
+  --color-stone-edge: #0a201d;
+  --color-ink: #f6f2e6;
+  --color-soft: #e1eee8;
+  --color-muted: #bfd8cf;
+  --color-gold: #ffd36b;
+  --color-gold-deep: #c9932a;
+  --color-coral: #ef5b48;
   --color-mint: #5ee0c8;
-  --color-mint-ink: #0b2e2a;
-  --color-coral: #ff7a59;
+}
+
+/* Text set straight onto painted scenes. */
+@utility text-glow {
+  text-shadow: 0 0 30px rgb(220 246 232 / 0.42), 0 4px 26px rgb(4 18 16 / 0.55);
+}
+
+@utility text-lift {
+  text-shadow: 0 2px 12px rgb(4 18 16 / 0.6);
 }
 
 html {
-  background: var(--color-night);
+  background: var(--color-deep);
   color: var(--color-ink);
   color-scheme: dark;
 }
 
-:focus-visible {
-  outline: 3px solid var(--color-mint);
-  outline-offset: 3px;
+/* In the base layer so utilities (like the menu items' own focus outline) can override it. */
+@layer base {
+  :focus-visible {
+    outline: 3px solid var(--color-mint);
+    outline-offset: 3px;
+  }
 }
 
 @media (prefers-reduced-motion: no-preference) {

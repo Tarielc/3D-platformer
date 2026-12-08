@@ -1,126 +1,140 @@
+import Image from "next/image"
 import Link from "next/link"
-import { LEVELS } from "@/game/level/level"
-import { HeroArt, LevelThumb } from "@/ui/art"
+import { LEVEL_IDS, LEVELS } from "@/game/level/level"
 import CharacterPicker from "@/ui/CharacterPicker"
-import { LockIcon, LogoMark, PlayIcon } from "@/ui/icons"
-import { btnPrimary, btnSecondary, displayHeading } from "@/ui/styles"
+import { BombIcon, CheckpointIcon, CoinIcon, SpringIcon } from "@/ui/icons"
+import { btnPrimary, displayHeading, menuGroup, menuItem, menuItemSelected, scrimLeft } from "@/ui/styles"
 
-const FIRST_LEVEL = Object.keys(LEVELS)[0]
+const FIRST_LEVEL = LEVEL_IDS[0]
 
 const TIPS = [
-    { title: "Hold to go higher", body: "Tap Space for a hop, hold it for a full jump.", tone: "text-sun" },
-    { title: "Late jumps count", body: "Ran off the edge? You still get a split second to jump.", tone: "text-mint" },
-    { title: "Early presses too", body: "Press jump just before landing and it fires on touchdown.", tone: "text-mint" },
-    { title: "Checkpoints", body: "Fall off and you respawn at the last one you touched.", tone: "text-sun" },
+    { icon: <CoinIcon size={30} />, title: "Grab every pickup", body: "Gold pickups float above the trickiest jumps. The counter shows how many are left." },
+    { icon: <CheckpointIcon />, title: "Checkpoints save you", body: "Touch one and a fall sends you back there instead of to the start." },
+    { icon: <SpringIcon />, title: "Springs launch you", body: "Land on a spring to fly far higher than a normal jump." },
+    { icon: <BombIcon />, title: "Bombs blow up", body: "Keep clear of the blast, or it is back to your last checkpoint." },
 ]
 
-function Key({ children, wide = false }: { children: React.ReactNode, wide?: boolean }) {
+const LEVEL_BLURBS: Record<string, string> = {
+    "level-1": "Your first flag. Hop from island to island.",
+    "level-2": "Don't touch the water.",
+    "level-3": "Climb all the way to the summit.",
+}
+
+const levelNumber = (id: string) => id.replace(/^level-(\d+)$/, "Level $1")
+
+function Key({ children, className = "" }: { children: React.ReactNode, className?: string }) {
     return (
-        <kbd className={`flex h-14 items-center justify-center rounded-[10px] font-sans text-lg font-bold ${
-            wide ? "w-50 bg-sun text-base text-sun-ink shadow-[0_4px_0_var(--color-sun-deep)]" : "bg-raised shadow-[0_4px_0_var(--color-abyss)]"
-        }`}>{children}</kbd>
+        <kbd className={`flex h-15.5 min-w-15.5 items-center justify-center rounded-2xl border-b-6 border-stone-edge bg-stone px-3.5 font-display text-2xl font-semibold ${className}`}>
+            {children}
+        </kbd>
+    )
+}
+
+function KeyGroup({ label, children }: { label: string, children: React.ReactNode }) {
+    return (
+        <div className="flex flex-col items-center gap-2.5">
+            {children}
+            <span className="text-[15px] font-bold text-muted">{label}</span>
+        </div>
     )
 }
 
 export default function Home() {
     return (
-        <div className="flex-1 text-base leading-normal">
-            <header className="mx-auto flex max-w-300 flex-wrap items-center justify-between gap-4 px-8 py-6">
-                <Link href="/" className="flex items-center gap-3 text-ink no-underline">
-                    <LogoMark />
-                    <span className="font-display text-[22px] font-extrabold tracking-[-0.01em]">3D Platformer</span>
-                </Link>
-                <nav aria-label="Main" className="flex flex-wrap items-center gap-2">
-                    <a href="#characters" className="hidden px-3.5 py-3 font-medium text-muted hover:text-ink sm:inline">Characters</a>
-                    <a href="#how" className="hidden px-3.5 py-3 font-medium text-muted hover:text-ink sm:inline">How to play</a>
-                    <a href="#levels" className="hidden px-3.5 py-3 font-medium text-muted hover:text-ink sm:inline">Levels</a>
-                    <Link href={`/play/${FIRST_LEVEL}`} className={`${btnPrimary} ml-2 rounded-xl px-5.5 py-3 font-sans font-bold shadow-[0_4px_0_var(--color-sun-deep)]`}>Play</Link>
-                </nav>
-            </header>
+        <main className="flex-1 text-[17px] leading-normal">
+            <section id="top" className="relative flex min-h-[max(600px,min(100svh,960px))] flex-col overflow-hidden">
+                <Image src="/art/title.svg" alt="" fill loading="eager" fetchPriority="high" sizes="100vw"
+                    className="object-cover object-[64%_50%]" />
+                <div className={`absolute inset-0 ${scrimLeft}`} />
+                <div className="absolute inset-x-0 bottom-0 h-36 bg-linear-to-b from-deep/0 to-deep" />
 
-            <main>
-                <section className="mx-auto flex max-w-300 flex-wrap items-center gap-12 px-8 pt-12 pb-24">
-                    <div className="flex min-w-0 flex-[1_1_560px] flex-col gap-6">
-                        <span className="self-start rounded-full bg-raised px-3.5 py-1.5 text-sm font-semibold text-mint">Plays in your browser · no install</span>
-                        <h1 className="font-display text-[clamp(44px,4.8vw,68px)] leading-[0.98] font-extrabold tracking-[-0.03em]">
-                            Run. Jump.<br />Reach the flag.
-                        </h1>
-                        <p className="max-w-120 text-[19px] text-muted">
-                            A 3D platformer about floating islands, tight jumps and shiny pickups. Pick a hero and hop straight into Level 1.
-                        </p>
-                        <div className="mt-2 flex flex-wrap gap-4">
-                            <Link href={`/play/${FIRST_LEVEL}`} className={`${btnPrimary} px-8 py-4 text-xl`}>
-                                <PlayIcon />Play Level 1
-                            </Link>
-                            <Link href="/select" className={`${btnSecondary} px-7 py-4 text-lg`}>Choose character</Link>
-                        </div>
-                    </div>
-                    <div className="min-w-0 flex-[1_1_440px]">
-                        <HeroArt />
-                    </div>
-                </section>
+                <div className="relative flex flex-1 flex-col justify-center gap-5 px-[max(16px,7.8vw)] py-16">
+                    <h1 className="font-display text-[clamp(64px,8.6vw,124px)] leading-[0.92] font-bold tracking-[-0.02em] text-glow">
+                        3D<br />Platformer
+                    </h1>
+                    <p className="mb-3 ml-1 max-w-110 text-[clamp(17px,1.4vw,20px)] text-soft text-lift">
+                        Run, jump and hop across floating islands. Grab the gold, dodge the bombs, reach the flag.
+                    </p>
+                    <nav aria-label="Title menu" className={`${menuGroup} -ml-6`}>
+                        <Link href={`/play/${FIRST_LEVEL}`} className={menuItemSelected}>
+                            Play <small className="font-sans text-base font-bold text-muted [text-shadow:none]">Level 1</small>
+                        </Link>
+                        <Link href="/select" className={menuItem}>Choose hero</Link>
+                        <a href="#how" className={menuItem}>How to play</a>
+                        <a href="#levels" className={menuItem}>Levels</a>
+                    </nav>
+                </div>
+                <p className="relative px-[max(16px,7.8vw)] pb-10 text-[15px] text-muted">Plays right in your browser, no install.</p>
+            </section>
 
-                <section id="characters" className="scroll-mt-4 bg-dusk px-8 py-24">
-                    <div className="mx-auto flex max-w-300 flex-col gap-10">
-                        <div className="flex flex-wrap items-end justify-between gap-4">
-                            <div className="flex flex-col gap-2">
-                                <h2 className={`${displayHeading} text-[44px] leading-tight`}>Pick your hero</h2>
-                                <p className="text-lg text-muted">Same jump, different style. Your pick is saved for next time.</p>
-                            </div>
-                            <Link href="/select" className="py-3 font-semibold text-sun hover:text-sun-soft">Open character select →</Link>
-                        </div>
-                        <CharacterPicker />
-                    </div>
-                </section>
+            <section id="heroes" className="scroll-mt-4 px-[max(16px,7.8vw)] pt-18 pb-24">
+                <div className="mb-9 flex flex-wrap items-end justify-between gap-4">
+                    <h2 className={`${displayHeading} text-[clamp(40px,4vw,56px)]`}>Choose your hero</h2>
+                    <p className="mb-1.5 text-muted">Looks only: every hero runs and jumps the same way.</p>
+                </div>
+                <CharacterPicker />
+            </section>
 
-                <section id="how" className="mx-auto flex max-w-300 scroll-mt-4 flex-wrap gap-12 px-8 py-24">
-                    <div className="flex min-w-0 flex-[1_1_380px] flex-col gap-6">
-                        <h2 className={`${displayHeading} text-[44px] leading-tight`}>How to play</h2>
-                        <p className="text-lg text-muted">Keyboard only. Move, jump, collect everything, touch the flag.</p>
-                        <div className="mt-2 flex flex-wrap items-center gap-8">
-                            <div className="grid grid-cols-[repeat(3,56px)] gap-1.5" aria-label="W, A, S and D keys">
-                                <span /><Key>W</Key><span />
-                                <Key>A</Key><Key>S</Key><Key>D</Key>
-                            </div>
-                            <Key wide>Space</Key>
+            <section id="how" className="scroll-mt-4 bg-canopy px-[max(16px,7.8vw)] py-24">
+                <div className="grid grid-cols-1 items-start gap-x-18 gap-y-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)]">
+                    <div className="flex flex-col gap-7">
+                        <h2 className={`${displayHeading} text-[clamp(40px,4vw,56px)]`}>How to play</h2>
+                        <div className="flex flex-wrap items-end gap-4.5">
+                            <KeyGroup label="move">
+                                <div className="grid grid-cols-[repeat(3,62px)] gap-2.5" aria-label="W, A, S and D keys">
+                                    <span /><Key>W</Key><span />
+                                    <Key>A</Key><Key>S</Key><Key>D</Key>
+                                </div>
+                            </KeyGroup>
+                            <KeyGroup label="jump"><Key className="w-37.5">Space</Key></KeyGroup>
+                            <KeyGroup label="pause"><Key>Esc</Key></KeyGroup>
                         </div>
-                        <p className="text-sm text-muted">Move with WASD or the arrow keys · Space to jump · Esc to pause</p>
+                        <p className="text-muted">Move with WASD or the arrow keys. Space to jump, hold it to jump higher. Esc pauses the game.</p>
                     </div>
-                    <div className="grid min-w-0 flex-[1_1_520px] grid-cols-1 gap-4 sm:grid-cols-2">
+                    <ul className="flex flex-col gap-6.5 pt-2.5">
                         {TIPS.map((t) => (
-                            <div key={t.title} className="flex flex-col gap-2 rounded-[20px] bg-panel p-6">
-                                <h3 className={`font-display text-[22px] font-extrabold ${t.tone}`}>{t.title}</h3>
-                                <p className="text-muted">{t.body}</p>
-                            </div>
+                            <li key={t.title} className="flex items-start gap-4.5">
+                                <span className="grid size-19 flex-none place-items-center rounded-3xl bg-forest">{t.icon}</span>
+                                <div className="min-w-0">
+                                    <h3 className="mt-1 mb-1 font-display text-[23px] font-semibold">{t.title}</h3>
+                                    <p className="text-muted">{t.body}</p>
+                                </div>
+                            </li>
                         ))}
-                    </div>
-                </section>
+                    </ul>
+                </div>
+            </section>
 
-                <section id="levels" className="scroll-mt-4 bg-dusk px-8 py-24">
-                    <div className="mx-auto flex max-w-300 flex-col gap-10">
-                        <h2 className={`${displayHeading} text-[44px] leading-tight`}>Levels</h2>
-                        <div className="grid grid-cols-[repeat(auto-fit,minmax(260px,1fr))] gap-6">
-                            {Object.entries(LEVELS).map(([id, level]) => (
-                                <Link href={`/play/${id}`}
-                                    className="flex flex-col gap-4 rounded-3xl bg-raised p-6 text-ink shadow-[0_6px_0_var(--color-abyss)] transition-transform hover:-translate-y-1">
-                                    <span className="flex h-35 items-center justify-center rounded-2xl bg-night"><LevelThumb /></span>
-                                    <span className="flex items-center justify-between">
-                                        <span className="font-display text-2xl font-extrabold">{level.name}</span>
-                                        <span className="rounded-full bg-sun px-3 py-1.5 text-sm font-bold text-sun-ink">Play</span>
-                                    </span>
-                                    <span className="text-muted">{level.blurb}</span>
-                                </Link>
-                            ))
-                            }
-                        </div>
-                    </div>
-                </section>
-            </main>
+            <section id="levels" className="scroll-mt-4 px-[max(16px,7.8vw)] py-24">
+                <div className="mb-9 flex flex-wrap items-end justify-between gap-4">
+                    <h2 className={`${displayHeading} text-[clamp(40px,4vw,56px)]`}>Levels</h2>
+                    <p className="mb-1.5 text-muted">Three worlds, one flag each.</p>
+                </div>
+                <div className="grid grid-cols-[repeat(auto-fit,minmax(280px,1fr))] gap-7">
+                    {LEVEL_IDS.map((id) => (
+                        <article key={id} className="flex flex-col gap-4 rounded-[30px] bg-forest p-3.5 pb-6">
+                            <div className="relative h-55 overflow-hidden rounded-[20px]">
+                                <Image src={`/art/${id}.svg`} alt="" fill sizes="(min-width: 900px) 33vw, 100vw" className="object-cover" />
+                            </div>
+                            <div className="flex flex-1 flex-col gap-1.5 px-2.5">
+                                <span className="text-[15px] font-bold text-muted">{levelNumber(id)}</span>
+                                <h3 className="font-display text-[30px] leading-[1.1] font-semibold">{LEVELS[id].name}</h3>
+                                <p className="mb-2.5 text-muted">{LEVEL_BLURBS[id] ?? LEVELS[id].blurb}</p>
+                                <Link href={`/play/${id}`} className={`${btnPrimary} mt-auto self-start px-6.5 py-3 text-xl`}
+                                    aria-label={`Play ${LEVELS[id].name}`}>Play</Link>
+                            </div>
+                        </article>
+                    ))}
+                </div>
+            </section>
 
-            <footer className="mx-auto flex max-w-300 flex-wrap justify-between gap-4 px-8 py-10 text-sm text-subtle">
-                <span>3D Platformer · built with React Three Fiber and Rapier</span>
-                <span>Best on desktop with a keyboard</span>
+            <footer className="flex flex-wrap items-center justify-between gap-4 border-t border-stone px-[max(16px,7.8vw)] pt-9 pb-11 text-muted">
+                <span>
+                    <span className="mr-3.5 font-display text-[22px] font-semibold text-ink">3D Platformer</span>
+                    Built with React Three Fiber and Rapier.
+                </span>
+                <a href="#top" className="font-bold text-ink underline-offset-4 hover:underline">Back to the title</a>
             </footer>
-        </div>
+        </main>
     )
 }

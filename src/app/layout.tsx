@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
-import { Bricolage_Grotesque, Inter } from "next/font/google";
+import { Fredoka, Nunito } from "next/font/google";
 import "./globals.css";
 
-const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
-const bricolage = Bricolage_Grotesque({ subsets: ["latin"], variable: "--font-bricolage" });
+const nunito = Nunito({ subsets: ["latin"], variable: "--font-nunito" });
+const fredoka = Fredoka({ subsets: ["latin"], variable: "--font-fredoka" });
 
 export const metadata: Metadata = {
   title: "3D Platformer",
@@ -12,8 +12,8 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${inter.variable} ${bricolage.variable} h-full antialiased`}>
-      <body className="min-h-full flex flex-col bg-night font-sans text-ink">{children}</body>
+    <html lang="en" className={`${nunito.variable} ${fredoka.variable} h-full antialiased`}>
+      <body className="min-h-full flex flex-col bg-deep font-sans text-ink">{children}</body>
     </html>
   );
 }

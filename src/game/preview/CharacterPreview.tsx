@@ -24,16 +24,17 @@ function Model({ path }: { path: string }) {
     )
 }
 
+/** A small floating island: a mossy cap over a rocky point. */
 function Pedestal() {
     return (
         <group position={[0, -0.25, 0]}>
             <mesh position={[0, 0.125, 0]} receiveShadow>
-                <cylinderGeometry args={[1.1, 1.1, 0.25, 48]} />
-                <meshStandardMaterial color="#5EE0C8" roughness={0.6} />
+                <cylinderGeometry args={[1.15, 1.1, 0.25, 40]} />
+                <meshStandardMaterial color="#3F7D5C" roughness={0.9} />
             </mesh>
-            <mesh position={[0, -0.05, 0]}>
-                <cylinderGeometry args={[1.12, 1.12, 0.12, 48]} />
-                <meshStandardMaterial color="#1F6B65" roughness={0.8} />
+            <mesh position={[0, -0.5, 0]} rotation={[Math.PI, 0, 0]}>
+                <coneGeometry args={[1.08, 1, 7]} />
+                <meshStandardMaterial color="#1F4A44" roughness={1} flatShading />
             </mesh>
         </group>
     )
@@ -44,7 +45,7 @@ export default function CharacterPreview({ skin }: { skin: SkinId }) {
     const loading = useProgress((s) => s.active)
     return (
         <div className="relative h-full w-full">
-        {loading && <p className="absolute inset-0 grid place-items-center text-subtle">Loading {SKINS[skin].name}…</p>}
+        {loading && <p className="absolute inset-0 grid place-items-center text-muted text-lift">Loading {SKINS[skin].name}…</p>}
         <Canvas shadows dpr={[1, 2]} camera={{ position: [0, 2, 7.2], fov: 34 }} aria-label={`3D preview of the ${SKINS[skin].name}`}>
             <ambientLight intensity={0.4} />
             <directionalLight position={[3, 5, 4]} intensity={1.6} castShadow />

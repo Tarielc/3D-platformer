@@ -2,18 +2,19 @@
 
 import { Suspense } from "react"
 import dynamic from "next/dynamic"
+import Image from "next/image"
 import Link from "next/link"
 import { useSearchParams } from "next/navigation"
 import { DEFAULT_SKIN_ID, SKINS, type SkinId, useSettingsStore } from "@/game/store/settingsStore"
 import { isLevelId, LEVEL_IDS, type LevelId } from "@/game/level/level"
-import { SKIN_COLORS } from "./art"
+import { SKIN_COLORS, SKIN_LINES } from "./art"
 import { BackIcon, PlayIcon, RotateIcon } from "./icons"
-import { btnPrimary } from "./styles"
+import { btnPrimary, menuItem } from "./styles"
 import { useHydrated } from "./useHydrated"
 
 const CharacterPreview = dynamic(() => import("@/game/preview/CharacterPreview"), {
     ssr: false,
-    loading: () => <div className="grid h-full place-items-center text-subtle">Loading preview…</div>,
+    loading: () => <div className="grid h-full place-items-center text-muted text-lift">Loading preview…</div>,
 })
 
 const SKIN_IDS = Object.keys(SKINS) as SkinId[]
@@ -25,16 +26,23 @@ function useFromLevel(): LevelId | null {
     return from && isLevelId(from) ? from : null
 }
 
-const backClass = "inline-flex items-center gap-2 justify-self-start py-3 font-semibold text-muted hover:text-ink"
-const playClass = `${btnPrimary} px-6 py-4.5 text-xl`
+const backClass = `${menuItem} text-[22px]!`
+
+function BackLinkView({ href }: { href: string }) {
+    return <Link href={href} className={backClass}><BackIcon />Back</Link>
+}
 
 function BackLink() {
     const from = useFromLevel()
-    return <Link href={from ? `/play/${from}` : "/"} className={backClass}><BackIcon />Back</Link>
+    return <BackLinkView href={from ? `/play/${from}` : "/"} />
 }
 
 function PlayLinkView({ skin, level }: { skin: SkinId, level: LevelId }) {
-    return <Link href={`/play/${level}`} className={playClass}><PlayIcon />Play as {SKINS[skin].name}</Link>
+    return (
+        <Link href={`/play/${level}`} className={`${btnPrimary} self-start`}>
+            <PlayIcon />Play as {SKINS[skin].name}
+        </Link>
+    )
 }
 
 function PlayLink({ skin }: { skin: SkinId }) {
@@ -49,27 +57,27 @@ export default function CharacterSelect() {
     const skin = hydrated ? stored : DEFAULT_SKIN_ID
 
     return (
-        <div className="mx-auto flex w-full max-w-320 flex-1 flex-col gap-8 p-8 leading-normal">
-            <header className="grid grid-cols-[1fr_auto_1fr] items-center gap-4">
-                <Suspense fallback={<Link href="/" className={backClass}><BackIcon />Back</Link>}>
-                    <BackLink />
-                </Suspense>
-                <h1 className="font-display text-[clamp(28px,4vw,40px)] font-extrabold tracking-[-0.02em]">Choose your hero</h1>
-            </header>
+        <main className="relative flex min-h-dvh flex-1 flex-col overflow-hidden leading-normal">
+            <Image src="/art/select.svg" alt="" fill loading="eager" sizes="100vw" className="object-cover object-[32%_50%]" />
+            <div className="absolute inset-0 bg-[linear-gradient(270deg,rgb(9_28_25/0.82)_0,rgb(9_28_25/0.55)_36%,rgb(9_28_25/0)_54%)] max-md:bg-[linear-gradient(rgb(9_28_25/0.1),rgb(9_28_25/0.75)_60%)]" />
 
-            <div className="flex flex-1 flex-wrap items-stretch gap-8">
-                <section aria-label="Preview" className="flex min-h-[min(560px,70vh)] min-w-0 flex-[999_1_560px] flex-col overflow-hidden rounded-4xl bg-dusk">
-                    <div className="min-h-0 flex-1 cursor-grab active:cursor-grabbing">
+            <div className="relative grid flex-1 grid-cols-1 md:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
+                <section aria-label="Preview" className="relative flex min-h-[min(560px,58vh)] flex-col">
+                    <div className="absolute top-6 left-4 z-10 sm:left-7">
+                        <Suspense fallback={<BackLinkView href="/" />}><BackLink /></Suspense>
+                    </div>
+                    <div className="min-h-0 flex-1 cursor-grab pt-16 active:cursor-grabbing">
                         {hydrated && <CharacterPreview skin={skin} />}
                     </div>
-                    <p className="flex items-center justify-center gap-3 pb-6 text-sm text-subtle">
+                    <p className="flex items-center justify-center gap-2.5 pb-6 text-[15px] font-bold text-lift">
                         <RotateIcon />Drag to rotate
                     </p>
                 </section>
 
-                <div className="flex min-w-0 flex-[1_1_340px] flex-col gap-4">
-                    <h2 id="char-list" className="text-sm font-semibold tracking-[0.08em] text-subtle uppercase">Characters</h2>
-                    <div role="radiogroup" aria-labelledby="char-list" className="flex flex-col gap-4">
+                <section className="flex flex-col justify-center gap-3.5 px-[max(16px,5vw)] pt-4 pb-12 md:py-16">
+                    <h1 className="font-display text-[clamp(44px,4.4vw,64px)] leading-none font-bold text-glow">Choose your hero</h1>
+                    <p className="mb-4 text-muted">Looks only: every hero runs and jumps the same way.</p>
+                    <div role="radiogroup" aria-label="Heroes" className="flex max-w-120 flex-col gap-1.5 md:-ml-6">
                         {SKIN_IDS.map((id) => {
                             const on = id === skin
                             return (
@@ -79,25 +87,26 @@ export default function CharacterSelect() {
                                     role="radio"
                                     aria-checked={on}
                                     onClick={() => setSkin(id)}
-                                    className={`flex min-h-18 w-full cursor-pointer items-center gap-4 rounded-[18px] border-[3px] px-5 text-left transition-colors ${
-                                        on ? "border-sun bg-raised" : "border-transparent bg-dusk hover:bg-panel"
+                                    className={`flex w-full cursor-pointer items-center gap-4 rounded-full border-2 px-6 py-3 text-left transition-colors ${
+                                        on ? "border-ink/90 bg-ink/10" : "border-transparent hover:bg-ink/7"
                                     }`}
                                 >
-                                    <span className="size-5 rounded-md" style={{ background: SKIN_COLORS[id] }} />
-                                    <span className="flex-1 font-display text-2xl font-extrabold">{SKINS[id].name}</span>
-                                    {on && <span className="text-sm text-muted">Selected</span>}
+                                    <span className="size-5.5 flex-none rounded-[7px] border-2 border-ink/70" style={{ background: SKIN_COLORS[id] }} />
+                                    <span className="flex min-w-0 flex-col">
+                                        <span className="font-display text-[32px] leading-[1.15] font-semibold text-lift">{SKINS[id].name}</span>
+                                        <span className="text-[15px] text-muted">{SKIN_LINES[id]}</span>
+                                    </span>
                                 </button>
                             )
                         })}
                     </div>
-                    <div className="mt-auto flex flex-col gap-3 pt-4">
-                        <p className="text-sm text-muted">Looks only: every hero runs and jumps the same way.</p>
+                    <div className="mt-6 flex">
                         <Suspense fallback={<PlayLinkView skin={skin} level={FIRST_LEVEL} />}>
                             <PlayLink skin={skin} />
                         </Suspense>
                     </div>
-                </div>
+                </section>
             </div>
-        </div>
+        </main>
     )
 }
