@@ -1,9 +1,11 @@
 "use client"
 
+import { Suspense } from "react"
 import dynamic from "next/dynamic"
 import Link from "next/link"
+import { useSearchParams } from "next/navigation"
 import { DEFAULT_SKIN_ID, SKINS, type SkinId, useSettingsStore } from "@/game/store/settingsStore"
-import { LEVELS } from "@/game/level/level"
+import { isLevelId, LEVEL_IDS, type LevelId } from "@/game/level/level"
 import { SKIN_COLORS } from "./art"
 import { BackIcon, PlayIcon, RotateIcon } from "./icons"
 import { btnPrimary } from "./styles"
@@ -15,7 +17,30 @@ const CharacterPreview = dynamic(() => import("@/game/preview/CharacterPreview")
 })
 
 const SKIN_IDS = Object.keys(SKINS) as SkinId[]
-const FIRST_LEVEL = Object.keys(LEVELS)[0]
+const FIRST_LEVEL = LEVEL_IDS[0]
+
+/** The level the player opened this screen from (`/select?from=level-2`), if any. */
+function useFromLevel(): LevelId | null {
+    const from = useSearchParams().get("from")
+    return from && isLevelId(from) ? from : null
+}
+
+const backClass = "inline-flex items-center gap-2 justify-self-start py-3 font-semibold text-muted hover:text-ink"
+const playClass = `${btnPrimary} px-6 py-4.5 text-xl`
+
+function BackLink() {
+    const from = useFromLevel()
+    return <Link href={from ? `/play/${from}` : "/"} className={backClass}><BackIcon />Back</Link>
+}
+
+function PlayLinkView({ skin, level }: { skin: SkinId, level: LevelId }) {
+    return <Link href={`/play/${level}`} className={playClass}><PlayIcon />Play as {SKINS[skin].name}</Link>
+}
+
+function PlayLink({ skin }: { skin: SkinId }) {
+    const from = useFromLevel()
+    return <PlayLinkView skin={skin} level={from ?? FIRST_LEVEL} />
+}
 
 export default function CharacterSelect() {
     const hydrated = useHydrated()
@@ -26,9 +51,9 @@ export default function CharacterSelect() {
     return (
         <div className="mx-auto flex w-full max-w-320 flex-1 flex-col gap-8 p-8 leading-normal">
             <header className="grid grid-cols-[1fr_auto_1fr] items-center gap-4">
-                <Link href="/" className="inline-flex items-center gap-2 justify-self-start py-3 font-semibold text-muted hover:text-ink">
-                    <BackIcon />Back
-                </Link>
+                <Suspense fallback={<Link href="/" className={backClass}><BackIcon />Back</Link>}>
+                    <BackLink />
+                </Suspense>
                 <h1 className="font-display text-[clamp(28px,4vw,40px)] font-extrabold tracking-[-0.02em]">Choose your hero</h1>
             </header>
 
@@ -67,9 +92,9 @@ export default function CharacterSelect() {
                     </div>
                     <div className="mt-auto flex flex-col gap-3 pt-4">
                         <p className="text-sm text-muted">Looks only: every hero runs and jumps the same way.</p>
-                        <Link href={`/play/${FIRST_LEVEL}`} className={`${btnPrimary} px-6 py-4.5 text-xl`}>
-                            <PlayIcon />Play as {SKINS[skin].name}
-                        </Link>
+                        <Suspense fallback={<PlayLinkView skin={skin} level={FIRST_LEVEL} />}>
+                            <PlayLink skin={skin} />
+                        </Suspense>
                     </div>
                 </div>
             </div>

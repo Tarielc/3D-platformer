@@ -3,6 +3,7 @@
 import { use, useState } from "react"
 import dynamic from "next/dynamic"
 import Hud from "./hud/Hud"
+import { isLevelId } from "./level/level"
 
 const Game = dynamic(() => import("./Game"), {
     ssr: false,
@@ -15,6 +16,8 @@ export default function GameClient({ level }: { level: Promise<string> }) {
     const levelId = use(level)
     // Bumping the key remounts the game, which resets the level from scratch.
     const [run, setRun] = useState(0)
+
+    if (!isLevelId(levelId)) return <main className="grid h-dvh place-items-center">Unknown level: {levelId}</main>
 
     return (
         <main className="relative h-dvh w-dvw overflow-hidden bg-dusk">

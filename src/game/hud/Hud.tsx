@@ -50,7 +50,7 @@ function CheckpointToast() {
     )
 }
 
-function PauseMenu({ onRestart }: { onRestart: () => void }) {
+function PauseMenu({ levelId, onRestart }: { levelId: LevelId, onRestart: () => void }) {
     const deaths = useGameStore((s) => s.deaths)
     const collected = useGameStore((s) => s.collected.size)
     const total = useGameStore((s) => s.totalPickups)
@@ -69,7 +69,7 @@ function PauseMenu({ onRestart }: { onRestart: () => void }) {
                 <button ref={resume} type="button" onClick={() => setPaused(false)} className={`${btnPrimary} h-15 text-xl`}>Resume</button>
                 <button type="button" onClick={respawn} className={`${btnSecondary} h-14 text-[17px] shadow-[0_5px_0_var(--color-abyss)]`}>Restart from checkpoint</button>
                 <button type="button" onClick={onRestart} className={`${btnSecondary} h-14 text-[17px] shadow-[0_5px_0_var(--color-abyss)]`}>Restart level</button>
-                <Link href="/select" className={`${btnSecondary} h-14 text-[17px] shadow-[0_5px_0_var(--color-abyss)]`}>Change character</Link>
+                <Link href={`/select?from=${levelId}`} className={`${btnSecondary} h-14 text-[17px] shadow-[0_5px_0_var(--color-abyss)]`}>Change character</Link>
                 <Link href="/" className="self-center p-3 font-semibold text-muted underline-offset-4 hover:text-ink hover:underline">Quit to title</Link>
             </div>
         </div>
@@ -186,7 +186,7 @@ export default function Hud({ levelId, levelName, onRestart }: { levelId:LevelId
                 ))}
             </div>
 
-            {paused && !complete && <PauseMenu onRestart={onRestart} />}
+            {paused && !complete && <PauseMenu levelId={levelId} onRestart={onRestart} />}
             {complete && <LevelComplete levelId={levelId} levelName={levelName} onRestart={onRestart} />}
         </div>
     )
