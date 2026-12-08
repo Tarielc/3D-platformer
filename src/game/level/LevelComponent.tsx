@@ -14,6 +14,8 @@ import { parseLevel, type Pickup, type Trigger } from './parseLevel';
 import { useGameStore } from '../store/gameStore';
 import Bomb from './Bomb';
 import Spring from './Spring';
+import * as THREE from 'three';
+import { CloudSea } from '../scene/Atmosphere';
 
 
 export const isPlayer = ({other}:IntersectionEnterPayload) =>
@@ -36,6 +38,13 @@ export default function LevelComponent({id}: {id: LevelId}) {
         return source.clone(true)
     }, [gltf, sceneName])
     const level = useMemo(() => parseLevel(root), [root])
+    // Extent of what you can see. parseLevel (memoised just above) has already hidden colliders and triggers.
+    const bounds = useMemo(() => {
+        const box = new THREE.Box3()
+        root.updateMatrixWorld(true)
+        root.traverse((o) => { if ((o as THREE.Mesh).isMesh && o.visible) box.expandByObject(o) })
+        return box
+    }, [root])
 
     const collected = useGameStore((s) => s.collected)
     const collectCound = useGameStore((s) => s.collected.size)
@@ -65,6 +74,7 @@ export default function LevelComponent({id}: {id: LevelId}) {
     return (
         <>
             <primitive object={root} />
+            <CloudSea bounds={bounds} />
 
             <RigidBody type="fixed" colliders={false}>
                 {level.hulls.map((h) => (
