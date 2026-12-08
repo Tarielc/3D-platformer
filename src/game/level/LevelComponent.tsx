@@ -12,17 +12,24 @@ import {
 import { LEVELS, type LevelId } from './level';
 import { parseLevel, type Pickup, type Trigger } from './parseLevel';
 import { useGameStore } from '../store/gameStore';
+import Bomb from './Bomb';
+import Spring from './Spring';
 
 
-const isPlayer = ({other}:IntersectionEnterPayload) =>
+export const isPlayer = ({other}:IntersectionEnterPayload) =>
     (other.rigidBody?.userData as {type?:string} | undefined)?.type === "player"
+
+export function useSensorTypes() {
+    const {rapier} = useRapier()
+    return rapier.ActiveCollisionTypes.DEFAULT | rapier.ActiveCollisionTypes.KINEMATIC_FIXED
+}
 
 export default function LevelComponent({id}: {id: LevelId}) {
     const {model, scene: sceneName} = LEVELS[id]
     const gltf = useGLTF(model)
     const { rapier } = useRapier()
 
-    const sensorTypes = rapier.ActiveCollisionTypes.DEFAULT | rapier.ActiveCollisionTypes.KINEMATIC_FIXED
+    const sensorTypes = useSensorTypes()
 
     const root = useMemo(() => {
         const source = gltf.scenes.find((s) => s.name === sceneName) ?? gltf.scene
@@ -92,6 +99,9 @@ export default function LevelComponent({id}: {id: LevelId}) {
                         onIntersectionEnter={(e) => isPlayer(e) && collect(p)}
                     />
                 ))}
+
+            {level.bombs.map((b) => <Bomb key={b.name} bomb={b} />)}
+            {level.springs.map((s) => <Spring key={s.name} spring={s} />)}
         </>
     )
 }

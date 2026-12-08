@@ -21,11 +21,21 @@ export const PLAYER = {
     snapDistance: 0.3,
 }
 
-
 export const CAMERA = {
     offset: [0, 5, 9],
     lookHeight: 1.2,
     follow: 6,
+}
+
+export const BOMB = {
+    fuseTime: 1,
+    blastRadius: 2.5,
+    triggerRadius: 0.9,
+    rearmTime: 3,
+}
+
+export const SPRING = {
+    launchVelocity: 18,
 }
 
 export type Vec3 = [number, number, number]

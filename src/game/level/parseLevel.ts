@@ -7,6 +7,7 @@ export type HullCollider = { name: string, points: Float32Array }
 export type MeshCollider = { name: string, points: Float32Array, indices: Uint32Array }
 export type Trigger = { name: string, kind: string, position: Vec3, quaternion: Quat, halfExtents: Vec3 }
 export type Pickup = { name: string, kind: string, position: Vec3, object: THREE.Object3D }
+export type Interactable = { name: string, position: Vec3, quaternion: Quat, halfExtents: Vec3, object: THREE.Object3D }
 
 export type ParsedLevel = {
     spawn: Vec3,
@@ -14,6 +15,8 @@ export type ParsedLevel = {
     meshes: MeshCollider[],
     triggers: Trigger[],
     pickups: Pickup[],
+    bombs: Interactable[],
+    springs: Interactable[]
 }
 
 const PICKUP_PREFIX = ["star_", "diamond_"]
@@ -56,7 +59,7 @@ export function parseLevel(root: THREE.Object3D): ParsedLevel {
 
     const level: ParsedLevel = {
         spawn: spawnObj.getWorldPosition(new THREE.Vector3()).toArray() as Vec3,
-        hulls: [], meshes: [], triggers: [], pickups: []
+        hulls: [], meshes: [], triggers: [], pickups: [], bombs: [], springs: [],
     }
 
     root.traverse((obj) => {
@@ -89,6 +92,16 @@ export function parseLevel(root: THREE.Object3D): ParsedLevel {
                 position: mesh.getWorldPosition(new THREE.Vector3()).toArray() as Vec3,
                 object: mesh,
             })
+        }
+        else if (name.startsWith("bomb_") || name.startsWith("spring_")) {
+            mesh.castShadow = true
+            const list = name.startsWith("bomb_") ? level.bombs : level.springs
+            list.push({
+                name,
+                object: mesh,
+                ...worldBox(mesh)
+            })
+
         } else {
             mesh.castShadow = true
             mesh.receiveShadow = true

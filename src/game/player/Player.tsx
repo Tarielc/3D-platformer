@@ -11,6 +11,8 @@ import { useGameStore } from "../store/gameStore"
 import PlayerModel from "./PlayerModel"
 import FollowCamera from "./FollowCamera"
 import { SKINS, useSettingsStore } from "../store/settingsStore"
+import { xor } from "three/tsl"
+import { events } from "../events"
 
 export type PlayerMotion = { velocity: THREE.Vector3, grounded: boolean, airTime: number }
 
@@ -30,7 +32,8 @@ export default function Player({spawn}:{spawn:Vec3}) {
     const anchor = useRef<THREE.Group>(null)
     const controller = useRef<KinematicCharacterController | null>(null)
     const motion = useRef<PlayerMotion>({velocity: new THREE.Vector3, grounded: false, airTime: 0})
-    const jump = useRef({coyote: 0, buffer: 0, held: false})
+    const jump = useRef({coyote: 0, buffer: 0, held: false, launched: false})
+    const pendingLaunch = useRef<number|null>(null)
 
     const {world, rapier} = useRapier()
     const camera = useThree((s) => s.camera)
@@ -53,13 +56,26 @@ export default function Player({spawn}:{spawn:Vec3}) {
 
     useEffect(() => {
         return useGameStore.subscribe((s, prev) => {
-            if(s.respawns === prev.respawns || !body.current) return
+            if(s.deaths === prev.deaths || !body.current) return
             const p = toCenter(s.checkpoint ?? spawn)
             body.current.setTranslation(p, true)
             body.current.setNextKinematicTranslation(p)
             motion.current.velocity.set(0, 0, 0)
+            pendingLaunch.current = null
         })
     }, [spawn])
+
+    useEffect(() => {
+        const offLaunch = events.on("launch", ({velocity}) => {
+            pendingLaunch.current = velocity
+        })
+        const offExplosion = events.on("explosion", ({position: [x, y, z], radius}) => {
+            const p = body.current?.translation()
+            if (p && Math.hypot(p.x - x, p.y - y, p.z - z) < radius + PLAYER.radius)
+                useGameStore.getState().die()
+        })
+        return () => {offLaunch(); offExplosion()}
+    }, [])
 
     useBeforePhysicsStep(() => {
         const rb = body.current
@@ -93,13 +109,21 @@ export default function Player({spawn}:{spawn:Vec3}) {
         j.coyote = m.grounded ? TUNING.coyoteTime : j.coyote - dt
         j.buffer = jumpJustPressed ? TUNING.jumpBuffer : j.buffer - dt
 
+        if(m.grounded) j.launched = false
         if(m.grounded && m.velocity.y < 0) m.velocity.y = 0
         if(j.buffer > 0 && j.coyote > 0) {
             m.velocity.y = TUNING.jumpVelocity
             j.buffer = 0
             j.coyote = 0
         }
-        if (jumpJustReleased && m.velocity.y > 0) m.velocity.y *= TUNING.jumpCut
+        if(pendingLaunch.current !== null){
+            m.velocity.y = pendingLaunch.current
+            pendingLaunch.current = null
+            j.coyote = 0
+            j.buffer = 0
+            j.launched = true
+        }
+        if (jumpJustReleased && m.velocity.y > 0 && !j.launched) m.velocity.y *= TUNING.jumpCut
         m.velocity.y += TUNING.gravity * dt
 
         // controller slides the capsule along walls, slopes and stairs
@@ -113,7 +137,6 @@ export default function Player({spawn}:{spawn:Vec3}) {
         const p = rb.translation()
         rb.setNextKinematicTranslation({x:p.x + move.x, y: p.y + move.y, z: p.z + move.z})
         if(p.y < TUNING.killY) useGameStore.getState().die()
-
     })
 
 

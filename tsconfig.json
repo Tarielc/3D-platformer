@@ -29,6 +29,6 @@
     ".next/types/**/*.ts",
     ".next/dev/types/**/*.ts",
     "**/*.mts"
-  ],
+, "src/game/level/Leveltsx"  ],
   "exclude": ["node_modules"]
 }
