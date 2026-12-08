@@ -25,23 +25,28 @@ function Screen({ from }: { from: LevelId | null }) {
     const playHref = `/play/${level}`
     const backHref = from ? `/play/${from}` : "/"
 
-    // Esc goes back, like the pause menu's Back.
+    const group = useRef<HTMLDivElement>(null)
+
+    // Esc goes back, Enter plays, arrows switch hero. These work straight away, without
+    // clicking into the list first; when another control (Back, Play) has focus, it keeps its own keys.
     useEffect(() => {
-        const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") router.push(backHref) }
+        const onKey = (e: KeyboardEvent) => {
+            if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return
+            if (e.key === "Escape") { router.push(backHref); return }
+            const focused = document.activeElement
+            const idle = !focused || focused === document.body
+            if (!idle && !group.current?.contains(focused)) return
+            if (e.key === "Enter") { e.preventDefault(); router.push(playHref); return }
+            const step = e.key === "ArrowDown" || e.key === "ArrowRight" ? 1 : e.key === "ArrowUp" || e.key === "ArrowLeft" ? -1 : 0
+            if (!step) return
+            e.preventDefault()
+            const next = SKIN_IDS[(SKIN_IDS.indexOf(skin) + step + SKIN_IDS.length) % SKIN_IDS.length]
+            setSkin(next)
+            radios.current[next]?.focus()
+        }
         window.addEventListener("keydown", onKey)
         return () => window.removeEventListener("keydown", onKey)
-    }, [router, backHref])
-
-    // Radio-group keys: arrows move the selection, Enter starts the level.
-    const onRadioKey = (e: React.KeyboardEvent) => {
-        if (e.key === "Enter") { e.preventDefault(); router.push(playHref); return }
-        const step = e.key === "ArrowDown" || e.key === "ArrowRight" ? 1 : e.key === "ArrowUp" || e.key === "ArrowLeft" ? -1 : 0
-        if (!step) return
-        e.preventDefault()
-        const next = SKIN_IDS[(SKIN_IDS.indexOf(skin) + step + SKIN_IDS.length) % SKIN_IDS.length]
-        setSkin(next)
-        radios.current[next]?.focus()
-    }
+    }, [router, backHref, playHref, skin, setSkin])
 
     return (
         <div className="relative flex min-h-dvh flex-1 flex-col bg-sand lg:block lg:h-dvh lg:min-h-160 lg:overflow-hidden">
@@ -61,7 +66,7 @@ function Screen({ from }: { from: LevelId | null }) {
                 <span className={`${eyebrow} mt-[clamp(20px,5vh,44px)] text-sky-deep`}>Choose your hero</span>
                 <h1 className="mt-2 font-display text-[clamp(44px,4.5vw,64px)] leading-none">Who&apos;s jumping today?</h1>
 
-                <div role="radiogroup" aria-label="Hero" onKeyDown={onRadioKey} className="mt-[clamp(20px,4vh,34px)] flex flex-col gap-4">
+                <div ref={group} role="radiogroup" aria-label="Hero" className="mt-[clamp(20px,4vh,34px)] flex flex-col gap-4">
                     {SKIN_IDS.map((id) => {
                         const on = id === skin
                         return (
