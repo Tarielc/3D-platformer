@@ -6,8 +6,10 @@ Usage, from the repo root:
     blender -b --python assets-src/ui-art/render_backdrops.py -- <shot> [preview]
 
 Shots: title, play, complete, select-robot, select-knight, select-wizard, level-1, level-2, level-3.
-"preview" renders at half size with fewer samples. JPEGs land in assets-src/ui-art/renders/;
-copy the ones the site uses into public/art/ (select-<hero>.jpg, title.jpg, thumb-level-<n>.jpg).
+Final renders are 2x the layout size (3200x1800, thumbnails 1920x1200) so they stay sharp on
+high-density screens; "preview" renders at half the layout size with fewer samples.
+Lossless PNG masters land in assets-src/ui-art/renders/. Then write the site's JPEGs with:
+    python assets-src/ui-art/export_art.py
 """
 import bpy, os, sys, math, random
 from mathutils import Vector
@@ -235,12 +237,12 @@ def setup_render(w, h, transparent=False):
         sc.render.engine = "BLENDER_EEVEE"
     except TypeError:
         sc.render.engine = "BLENDER_EEVEE_NEXT"
-    f = 0.5 if PREVIEW else 1.0
+    f = 0.5 if PREVIEW else 2.0
     sc.render.resolution_x = int(w * f)
     sc.render.resolution_y = int(h * f)
     sc.render.resolution_percentage = 100
     ee = sc.eevee
-    for k, v in dict(taa_render_samples=16 if PREVIEW else 64, volumetric_end=900.0, volumetric_start=0.5,
+    for k, v in dict(taa_render_samples=16 if PREVIEW else 128, volumetric_end=900.0, volumetric_start=0.5,
                      volumetric_tile_size="4" if PREVIEW else "2", volumetric_samples=64 if PREVIEW else 128,
                      use_volumetric_shadows=True, volumetric_shadow_samples=32,
                      use_shadows=True, use_raytracing=True, fast_gi_method="GLOBAL_ILLUMINATION",
@@ -261,8 +263,10 @@ def setup_render(w, h, transparent=False):
         sc.render.image_settings.file_format = "PNG"
         sc.render.image_settings.color_mode = "RGBA"
     else:
-        sc.render.image_settings.file_format = "JPEG"
-        sc.render.image_settings.quality = 86
+        sc.render.image_settings.file_format = "PNG"
+        sc.render.image_settings.color_mode = "RGB"
+        sc.render.image_settings.color_depth = "8"
+        sc.render.image_settings.compression = 15
 
 
 def render_sky(name):

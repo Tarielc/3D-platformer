@@ -45,7 +45,7 @@ export default function CharacterPicker() {
                     >
                         <span className="relative block h-85 overflow-hidden bg-sand">
                             {/* The render frames the hero at ~72% across; pin that point to the middle of the card. */}
-                            <Image src={HERO_ART[id].render} alt="" width={1600} height={900} sizes="(min-width: 1024px) 760px, 180vw"
+                            <Image src={HERO_ART[id].render} alt="" width={3200} height={1800} sizes="(min-width: 1024px) 760px, 180vw" quality={90}
                                 className="absolute top-[-6%] left-1/2 h-[120%] w-auto max-w-none -translate-x-[72%]" />
                         </span>
                         <span className="flex items-center justify-between gap-3 px-6.5 pt-5.5 pb-6.5">

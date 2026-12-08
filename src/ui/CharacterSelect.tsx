@@ -47,7 +47,7 @@ function Screen({ from }: { from: LevelId | null }) {
         <div className="relative flex min-h-dvh flex-1 flex-col bg-sand lg:block lg:h-dvh lg:min-h-160 lg:overflow-hidden">
             <div className="relative aspect-video w-full lg:absolute lg:inset-0 lg:aspect-auto">
                 {SKIN_IDS.map((id) => (
-                    <Image key={id} src={HERO_ART[id].render} alt={id === skin ? HERO_ART[id].alt : ""} fill sizes="100vw"
+                    <Image key={id} src={HERO_ART[id].render} alt={id === skin ? HERO_ART[id].alt : ""} fill sizes="100vw" quality={90}
                         loading="eager" fetchPriority={id === skin ? "high" : "low"} aria-hidden={id !== skin}
                         className={`object-cover object-[72%_50%] transition-opacity duration-300 motion-reduce:transition-none ${id === skin ? "opacity-100" : "opacity-0"}`} />
                 ))}

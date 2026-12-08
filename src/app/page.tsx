@@ -44,7 +44,7 @@ export default function Home() {
     return (
         <div className="flex-1 overflow-x-hidden text-[17px] leading-normal">
             <section id="top" className="relative h-[clamp(640px,100svh,960px)] overflow-hidden">
-                <Image src="/art/title.jpg" alt="" fill loading="eager" fetchPriority="high" sizes="100vw"
+                <Image src="/art/title.jpg" alt="" fill loading="eager" fetchPriority="high" sizes="100vw" quality={90}
                     className="object-cover object-[62%_40%]" />
                 <div className="absolute inset-x-0 bottom-0 h-38 bg-linear-to-b from-cream/0 to-cream" />
                 <div className={`${sectionPad} relative flex h-full flex-col pt-[clamp(32px,6vh,60px)] pb-[clamp(40px,8vh,72px)]`}>
@@ -116,7 +116,7 @@ export default function Home() {
                         {LEVEL_IDS.map((id) => (
                             <article key={id} className="flex flex-col overflow-hidden rounded-3xl bg-white shadow-[0_6px_0_var(--color-edge-soft),0_20px_40px_rgb(27_36_64/0.08)]">
                                 <div className="relative h-57.5">
-                                    <Image src={`/art/thumb-${id}.jpg`} alt={LEVEL_ART[id]?.alt ?? ""} fill sizes="(min-width: 1024px) 420px, 100vw" className="object-cover" />
+                                    <Image src={`/art/thumb-${id}.jpg`} alt={LEVEL_ART[id]?.alt ?? ""} fill sizes="(min-width: 1024px) 420px, 100vw" quality={90} className="object-cover" />
                                 </div>
                                 <div className="flex flex-1 flex-col gap-1.5 px-6.5 pt-5.5 pb-7">
                                     <span className={`${eyebrow} text-sky`}>{levelNumber(id)}</span>
