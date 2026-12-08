@@ -18,8 +18,8 @@ export default function GameClient({ level }: { level: Promise<string> }) {
 
     return (
         <main className="relative h-dvh w-dvw overflow-hidden bg-dusk">
-            <Game key={run} level={levelId} />
-            <Hud key={`hud-${run}`} levelName={levelName(levelId)} onRestart={() => setRun((r) => r + 1)} />
+            <Game key={`${levelId}-${run}`} level={levelId} />
+            <Hud key={`hud-${levelId}-${run}`} levelId={levelId} levelName={levelName(levelId)} onRestart={() => setRun((r) => r + 1)} />
         </main>
     )
 }

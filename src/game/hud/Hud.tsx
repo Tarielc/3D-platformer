@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react"
 import { useGameStore } from "../store/gameStore"
 import { CheckIcon, CoinIcon, FallIcon, PauseIcon } from "@/ui/icons"
 import { btnPrimary, btnSecondary, hudChip } from "@/ui/styles"
+import { LevelId, LEVELS, nextLevel } from "../level/level"
 
 export const formatTime = (seconds: number) => {
     const s = Math.floor(seconds)
@@ -75,13 +76,14 @@ function PauseMenu({ onRestart }: { onRestart: () => void }) {
     )
 }
 
-function LevelComplete({ levelName, onRestart }: { levelName: string, onRestart: () => void }) {
+function LevelComplete({ levelId, levelName, onRestart }: { levelId: LevelId, levelName: string, onRestart: () => void }) {
     const elapsed = useGameStore((s) => s.elapsed)
     const deaths = useGameStore((s) => s.deaths)
     const collected = useGameStore((s) => s.collected.size)
     const total = useGameStore((s) => s.totalPickups)
     const again = useRef<HTMLButtonElement>(null)
     useEffect(() => { again.current?.focus() }, [])
+    const next = nextLevel(levelId)
 
     const stats = [
         { label: "Time", value: formatTime(elapsed), tone: "" },
@@ -107,15 +109,18 @@ function LevelComplete({ levelName, onRestart }: { levelName: string, onRestart:
                     {collected < total ? "Some pickups are still out there. Go back for them?" : "You found every pickup. Nice!"}
                 </p>
                 <div className="flex w-full flex-wrap gap-3">
-                    <button ref={again} type="button" onClick={onRestart} className={`${btnPrimary} h-15 flex-1 basis-48 text-xl`}>Play again</button>
-                    <Link href="/" className={`${btnSecondary} h-15 flex-1 basis-48 text-[17px]`}>Back to title</Link>
+                    {next && (
+                        <Link href={`/play/${next}`} onClick={() => useGameStore.getState().resetLevel()}
+                            className={`${btnPrimary} h-15 w-full text-xl`}>Next: {LEVELS[next].name}</Link>
+                    )}
+                    <Link href="/" className={`${next ? btnSecondary : btnPrimary} h-15 flex-1 basis-48 text-[17px]`}>Back to title</Link>
                 </div>
             </div>
         </div>
     )
 }
 
-export default function Hud({ levelName, onRestart }: { levelName: string, onRestart: () => void }) {
+export default function Hud({ levelId, levelName, onRestart }: { levelId:LevelId, levelName: string, onRestart: () => void }) {
     const paused = useGameStore((s) => s.paused)
     const complete = useGameStore((s) => s.levelComplete)
     const deaths = useGameStore((s) => s.deaths)
@@ -182,7 +187,7 @@ export default function Hud({ levelName, onRestart }: { levelName: string, onRes
             </div>
 
             {paused && !complete && <PauseMenu onRestart={onRestart} />}
-            {complete && <LevelComplete levelName={levelName} onRestart={onRestart} />}
+            {complete && <LevelComplete levelId={levelId} levelName={levelName} onRestart={onRestart} />}
         </div>
     )
 }

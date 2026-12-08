@@ -14,11 +14,6 @@ const TIPS = [
     { title: "Checkpoints", body: "Fall off and you respawn at the last one you touched.", tone: "text-sun" },
 ]
 
-const LOCKED = [
-    { name: "Level 2", note: "Finish Level 1 to unlock" },
-    { name: "Level 3", note: "Coming soon" },
-]
-
 function Key({ children, wide = false }: { children: React.ReactNode, wide?: boolean }) {
     return (
         <kbd className={`flex h-14 items-center justify-center rounded-[10px] font-sans text-lg font-bold ${
@@ -105,22 +100,18 @@ export default function Home() {
                     <div className="mx-auto flex max-w-300 flex-col gap-10">
                         <h2 className={`${displayHeading} text-[44px] leading-tight`}>Levels</h2>
                         <div className="grid grid-cols-[repeat(auto-fit,minmax(260px,1fr))] gap-6">
-                            <Link href={`/play/${FIRST_LEVEL}`}
-                                className="flex flex-col gap-4 rounded-3xl bg-raised p-6 text-ink shadow-[0_6px_0_var(--color-abyss)] transition-transform hover:-translate-y-1">
-                                <span className="flex h-35 items-center justify-center rounded-2xl bg-night"><LevelThumb /></span>
-                                <span className="flex items-center justify-between">
-                                    <span className="font-display text-2xl font-extrabold">Level 1</span>
-                                    <span className="rounded-full bg-sun px-3 py-1.5 text-sm font-bold text-sun-ink">Play</span>
-                                </span>
-                                <span className="text-muted">Floating islands · your first flag</span>
-                            </Link>
-                            {LOCKED.map((l) => (
-                                <div key={l.name} className="flex min-h-65 flex-col items-center justify-center gap-4 rounded-3xl border-2 border-dashed border-line p-6 text-center text-subtle">
-                                    <LockIcon />
-                                    <span className="font-semibold">{l.name}</span>
-                                    <span className="text-sm">{l.note}</span>
-                                </div>
-                            ))}
+                            {Object.entries(LEVELS).map(([id, level]) => (
+                                <Link href={`/play/${id}`}
+                                    className="flex flex-col gap-4 rounded-3xl bg-raised p-6 text-ink shadow-[0_6px_0_var(--color-abyss)] transition-transform hover:-translate-y-1">
+                                    <span className="flex h-35 items-center justify-center rounded-2xl bg-night"><LevelThumb /></span>
+                                    <span className="flex items-center justify-between">
+                                        <span className="font-display text-2xl font-extrabold">{level.name}</span>
+                                        <span className="rounded-full bg-sun px-3 py-1.5 text-sm font-bold text-sun-ink">Play</span>
+                                    </span>
+                                    <span className="text-muted">{level.blurb}</span>
+                                </Link>
+                            ))
+                            }
                         </div>
                     </div>
                 </section>
