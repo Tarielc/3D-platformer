@@ -1,100 +1,95 @@
 type IconProps = { size?: number, className?: string }
 
-export function PlayIcon({ size = 18, className }: IconProps) {
+const stroke = {
+    fill: "none",
+    stroke: "currentColor",
+    strokeWidth: 2.4,
+    strokeLinecap: "round" as const,
+    strokeLinejoin: "round" as const,
+}
+
+/** Three stacked toy blocks in the level kit's colours. */
+export function LogoBlocks({ className }: IconProps) {
     return (
-        <svg width={size} height={size} viewBox="0 0 18 18" aria-hidden="true" className={className}>
-            <path d="M4 2.5v13l11-6.5z" fill="currentColor" />
+        <svg width="132" height="40" viewBox="0 0 132 40" aria-hidden="true" className={className}>
+            <rect x="2" y="10" width="36" height="28" rx="7" fill="#C2801A" />
+            <rect x="2" y="4" width="36" height="28" rx="7" fill="#FFC23D" />
+            <rect x="48" y="10" width="36" height="28" rx="7" fill="#2A7A45" />
+            <rect x="48" y="4" width="36" height="28" rx="7" fill="#3BA55C" />
+            <rect x="94" y="10" width="36" height="28" rx="7" fill="#1E5BB0" />
+            <rect x="94" y="4" width="36" height="28" rx="7" fill="#2E7FD6" />
         </svg>
     )
 }
 
-export function PauseIcon({ size = 20 }: IconProps) {
+/** Filled star, used as the selection marker. Takes the text colour. */
+export function StarMark({ size = 22, className }: IconProps) {
     return (
-        <svg width={size} height={size} viewBox="0 0 20 20" aria-hidden="true">
-            <rect x="3" y="1" width="5" height="18" rx="2" fill="currentColor" />
-            <rect x="12" y="1" width="5" height="18" rx="2" fill="currentColor" />
+        <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" className={className}>
+            <path d="M12 2.5l2.9 6 6.6.8-4.9 4.5 1.3 6.5L12 17l-5.9 3.3 1.3-6.5L2.5 9.3l6.6-.8z" fill="currentColor" />
         </svg>
     )
 }
 
-export function BackIcon({ size = 20 }: IconProps) {
+/** The gold pickup star. */
+export function StarIcon({ size = 30, className }: IconProps) {
     return (
-        <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            <path d="M15 18l-6-6 6-6" />
+        <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" className={className}>
+            <path d="M12 2.5l2.9 6 6.6.8-4.9 4.5 1.3 6.5L12 17l-5.9 3.3 1.3-6.5L2.5 9.3l6.6-.8z"
+                fill="#F5A623" stroke="#B9741A" strokeWidth="1.4" strokeLinejoin="round" />
         </svg>
     )
 }
 
-export function CheckIcon({ size = 18 }: IconProps) {
+export function PlayIcon({ size = 22, className }: IconProps) {
     return (
-        <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            <path d="M5 12l5 5L20 7" />
+        <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" className={className}>
+            <path d="M7 4.5v15l12.5-7.5z" fill="currentColor" />
         </svg>
     )
 }
 
-export function RotateIcon({ size = 20 }: IconProps) {
+export function PauseIcon({ size = 26, className }: IconProps) {
     return (
-        <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            <path d="M20 12a8 8 0 1 1-2.3-5.6" />
-            <path d="M20 3v5h-5" />
+        <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" className={className}>
+            <rect x="5" y="4" width="5" height="16" rx="1.6" fill="currentColor" />
+            <rect x="14" y="4" width="5" height="16" rx="1.6" fill="currentColor" />
         </svg>
     )
 }
 
-/** The gold pickup. */
-export function CoinIcon({ size = 34 }: IconProps) {
-    return (
-        <svg width={size} height={size * 1.18} viewBox="-12 -14 24 28" aria-hidden="true">
-            <ellipse rx="9" ry="12" fill="#FFD36B" stroke="#C9932A" strokeWidth="2.5" />
-            <ellipse cx="-2" rx="2.6" ry="6.5" fill="#FFF0C2" />
-        </svg>
-    )
+export function BackIcon({ size = 22, className }: IconProps) {
+    return <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" className={className} {...stroke} strokeWidth={2.6}><path d="M15 5l-7 7 7 7" /></svg>
 }
 
-export function FallIcon({ size = 26 }: IconProps) {
-    return (
-        <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            <path d="M12 3v13m0 0-5-5m5 5 5-5" />
-            <path d="M5 21h14" />
-        </svg>
-    )
+export function ArrowIcon({ size = 22, className }: IconProps) {
+    return <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" className={className} {...stroke} strokeWidth={2.8}><path d="M5 12h14" /><path d="M13 6l6 6-6 6" /></svg>
 }
 
-export function CheckpointIcon({ size = 56 }: IconProps) {
-    return (
-        <svg width={size} height={size} viewBox="0 0 56 56" aria-hidden="true">
-            <ellipse cx="18" cy="47" rx="7" ry="2" fill="#000" opacity=".25" />
-            <rect x="16.5" y="9" width="3" height="38" rx="1.5" fill="#F6F2E6" />
-            <path d="M19 10 Q30 14 42 11 Q36 18 41 24 Q30 21 19 24 Z" fill="#5EE0C8" />
-            <circle cx="18" cy="8" r="3" fill="#FFD36B" />
-        </svg>
-    )
+export function FlagIcon({ size = 22, className }: IconProps) {
+    return <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" className={className} {...stroke}><path d="M6 21V4" /><path d="M6 4h11l-2.5 4L17 12H6" /></svg>
 }
 
-export function SpringIcon({ size = 56 }: IconProps) {
-    return (
-        <svg width={size} height={size} viewBox="0 0 56 56" aria-hidden="true">
-            <ellipse cx="28" cy="48" rx="17" ry="3.5" fill="#000" opacity=".25" />
-            <rect x="12" y="41" width="32" height="6" rx="3" fill="#2C2F47" />
-            <rect x="15" y="34" width="26" height="4" rx="2" fill="#8FA7A0" />
-            <rect x="15" y="27" width="26" height="4" rx="2" fill="#8FA7A0" />
-            <rect x="15" y="20" width="26" height="4" rx="2" fill="#8FA7A0" />
-            <rect x="9" y="11" width="38" height="8" rx="4" fill="#EF5B48" />
-        </svg>
-    )
+export function RestartIcon({ size = 22, className }: IconProps) {
+    return <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" className={className} {...stroke}><path d="M4 12a8 8 0 1 0 2.4-5.7" /><path d="M4 4v5h5" /></svg>
 }
 
-export function BombIcon({ size = 56 }: IconProps) {
-    return (
-        <svg width={size} height={size} viewBox="0 0 56 56" aria-hidden="true">
-            <ellipse cx="26" cy="49" rx="14" ry="3.5" fill="#000" opacity=".25" />
-            <circle cx="26" cy="33" r="15" fill="#232637" />
-            <circle cx="21" cy="28" r="4.5" fill="#fff" opacity=".25" />
-            <rect x="21.5" y="14" width="9" height="7" rx="2" fill="#555A73" />
-            <path d="M26 14 q4 -8 11 -6" fill="none" stroke="#C9B48A" strokeWidth="2.2" />
-            <circle cx="39" cy="7" r="4" fill="#FFD36B" />
-            <circle cx="39" cy="7" r="1.8" fill="#fff" />
-        </svg>
-    )
+export function HeroIcon({ size = 22, className }: IconProps) {
+    return <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" className={className} {...stroke}><circle cx="12" cy="8" r="4" /><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" /></svg>
+}
+
+export function HomeIcon({ size = 22, className }: IconProps) {
+    return <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" className={className} {...stroke}><path d="M3 11l9-7 9 7" /><path d="M5 10v10h14V10" /></svg>
+}
+
+export function FallIcon({ size = 20, className }: IconProps) {
+    return <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" className={className} {...stroke}><path d="M12 4v13" /><path d="M6 12l6 6 6-6" /></svg>
+}
+
+export function SpringIcon({ size = 30, className }: IconProps) {
+    return <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" className={className} {...stroke} strokeWidth={2}><path d="M5 8h14" /><path d="M7 12c0-1.5 10-1.5 10 0s-10 1.5-10 3 10 1.5 10 3" /><path d="M5 21h14" /></svg>
+}
+
+export function BombIcon({ size = 30, className }: IconProps) {
+    return <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" className={className} {...stroke} strokeWidth={2}><circle cx="11" cy="14" r="7" /><path d="M15 8l2-2" /><path d="M18 3v2M21 6h-2M20 4l-1 1" /></svg>
 }

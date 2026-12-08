@@ -1,10 +1,10 @@
 "use client"
-import Image from "next/image"
+
 import Link from "next/link"
 import { useEffect, useRef, useState } from "react"
 import { useGameStore } from "../store/gameStore"
-import { CheckIcon, CoinIcon, FallIcon, PauseIcon } from "@/ui/icons"
-import { menuGroup, menuItem, menuItemSelected, scrimLeft } from "@/ui/styles"
+import { ArrowIcon, FallIcon, FlagIcon, HeroIcon, HomeIcon, PauseIcon, PlayIcon, RestartIcon, StarIcon } from "@/ui/icons"
+import { block, btnPrimary, btnSecondary, eyebrow, hudChip, keycap, logoText } from "@/ui/styles"
 import { LevelId, LEVELS, nextLevel } from "../level/level"
 
 export const formatTime = (seconds: number) => {
@@ -14,7 +14,7 @@ export const formatTime = (seconds: number) => {
 
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`
 
-/** Shows "Checkpoint reached" for a moment whenever a new checkpoint is touched. */
+/** Shows "Checkpoint!" for a moment whenever a new checkpoint is touched. */
 function CheckpointToast() {
     const [visible, setVisible] = useState(false)
     useEffect(() => {
@@ -30,10 +30,10 @@ function CheckpointToast() {
     }, [])
 
     return (
-        <div role="status" aria-live="polite" className="pointer-events-none absolute top-28 left-1/2 -translate-x-1/2">
+        <div role="status" aria-live="polite" className="pointer-events-none absolute top-24 left-1/2 -translate-x-1/2 sm:top-28">
             {visible && (
-                <span className="flex items-center gap-2.5 rounded-full border-2 border-mint bg-deep/55 px-5 py-2 font-display text-xl font-semibold whitespace-nowrap backdrop-blur-sm">
-                    <span className="text-mint"><CheckIcon /></span>Checkpoint reached
+                <span className="flex items-center gap-2.5 rounded-2xl bg-leaf py-2.5 pr-5 pl-3 font-display text-[22px] text-white shadow-[0_5px_0_var(--color-leaf-deep),0_12px_22px_rgb(27_36_64/0.18)]">
+                    <FlagIcon size={24} />Checkpoint!
                 </span>
             )}
         </div>
@@ -44,26 +44,30 @@ function PauseMenu({ levelId, onRestart }: { levelId: LevelId, onRestart: () => 
     const deaths = useGameStore((s) => s.deaths)
     const collected = useGameStore((s) => s.collected.size)
     const total = useGameStore((s) => s.totalPickups)
-    const elapsed = useGameStore((s) => s.elapsed)
+    const seconds = useGameStore((s) => Math.floor(s.elapsed))
     const { setPaused, respawn } = useGameStore.getState()
     const resume = useRef<HTMLButtonElement>(null)
     useEffect(() => { resume.current?.focus() }, [])
 
+    const item = `${block()} min-h-14 py-2.5 text-[23px]`
     return (
-        <div role="dialog" aria-modal="true" aria-labelledby="pause-title"
-            className="pointer-events-auto absolute inset-0 flex flex-col items-center justify-center gap-2.5 bg-[rgb(9_27_25/0.62)] p-4 text-center backdrop-blur-md">
-            <h2 id="pause-title" className="font-display text-[clamp(64px,8vw,104px)] leading-none font-bold text-glow">Paused</h2>
-            <p className="mb-6 text-muted">
-                {collected} of {total} pickups, {plural(deaths, "fall")}, {formatTime(elapsed)} on the clock
-            </p>
-            <nav aria-label="Pause menu" className={`${menuGroup} items-center`}>
-                <button ref={resume} type="button" onClick={() => setPaused(false)} className={menuItemSelected}>Resume</button>
-                <button type="button" onClick={respawn} className={menuItem}>Restart from checkpoint</button>
-                <button type="button" onClick={onRestart} className={menuItem}>Restart level</button>
-                <Link href={`/select?from=${levelId}`} className={menuItem}>Change hero</Link>
-                <Link href="/" className={menuItem}>Quit to title</Link>
-            </nav>
-            <p className="mt-7 text-[15px] text-muted">Press Esc to resume</p>
+        <div className="pointer-events-auto absolute inset-0 flex items-center justify-center bg-ink/45 p-4 backdrop-blur-md">
+            <div role="dialog" aria-modal="true" aria-labelledby="pause-title"
+                className="flex w-full max-w-115 flex-col gap-3.5 rounded-[28px] bg-paper p-8.5 shadow-[0_8px_0_var(--color-edge),0_30px_60px_rgb(27_36_64/0.35)]">
+                <div className="mb-2.5 flex flex-col items-center gap-1">
+                    <h2 id="pause-title" className="font-display text-[52px] leading-none">Paused</h2>
+                    <p className="font-semibold text-muted">
+                        {collected} of {total} pickups · {plural(deaths, "fall")} · {formatTime(seconds)}
+                    </p>
+                </div>
+                <button ref={resume} type="button" onClick={() => setPaused(false)} className={`${block(true)} min-h-14 py-2.5 text-[23px]`}>
+                    <PlayIcon />Resume
+                </button>
+                <button type="button" onClick={respawn} className={item}><FlagIcon />Back to checkpoint</button>
+                <button type="button" onClick={onRestart} className={item}><RestartIcon />Restart level</button>
+                <Link href={`/select?from=${levelId}`} className={item}><HeroIcon />Change hero</Link>
+                <Link href="/" className={item}><HomeIcon />Quit to title</Link>
+            </div>
         </div>
     )
 }
@@ -73,54 +77,57 @@ function LevelComplete({ levelId, levelName, onRestart }: { levelId: LevelId, le
     const deaths = useGameStore((s) => s.deaths)
     const collected = useGameStore((s) => s.collected.size)
     const total = useGameStore((s) => s.totalPickups)
-    const first = useRef<HTMLAnchorElement & HTMLButtonElement>(null)
-    useEffect(() => { first.current?.focus() }, [])
+    const actions = useRef<HTMLDivElement>(null)
+    useEffect(() => { actions.current?.querySelector<HTMLElement>("a, button")?.focus() }, [])
     const next = nextLevel(levelId)
-    const missing = total - collected
 
-    const stats = [
-        { label: "time", value: formatTime(elapsed), tone: "" },
-        { label: "pickups", value: `${collected} / ${total}`, tone: "text-gold" },
-        { label: "falls", value: String(deaths), tone: "" },
-    ]
+    const missing = total - collected
+    const message = [
+        missing > 0 ? `${plural(missing, "pickup")} still hiding up there.` : "Every pickup found. Nice!",
+        next ? `Next up: ${LEVELS[next].name}.` : "That was the last level.",
+    ].join(" ")
 
     return (
-        <div role="dialog" aria-modal="true" aria-labelledby="complete-title" className="pointer-events-auto absolute inset-0 overflow-y-auto">
-            <Image src="/art/complete.svg" alt="" fill sizes="100vw" className="object-cover object-[70%_50%]" />
-            <div className={`absolute inset-0 ${scrimLeft}`} />
-            <div className="relative flex min-h-full max-w-160 flex-col justify-center gap-4.5 px-[max(16px,7.8vw)] py-12">
-                <span className="text-lg font-bold text-soft text-lift">{levelName}, {LEVELS[levelId].name}</span>
-                <h2 id="complete-title" className="-mt-1.5 mb-1.5 font-display text-[clamp(64px,7.5vw,108px)] leading-[0.95] font-bold tracking-[-0.02em] text-glow">
-                    Flag<br />reached!
-                </h2>
-                <dl className="flex flex-wrap gap-x-12 gap-y-4 text-lift">
-                    {stats.map((s) => (
-                        <div key={s.label} className="flex flex-col-reverse">
-                            <dt className="text-[15px] font-bold text-muted">{s.label}</dt>
-                            <dd className={`font-display text-[48px] leading-[1.05] font-semibold whitespace-nowrap tabular-nums ${s.tone}`}>{s.value}</dd>
+        <div className="pointer-events-auto absolute inset-0 bg-linear-to-r from-cream/70 via-cream/25 to-cream/0">
+            <div className="absolute top-[clamp(24px,9vh,72px)] left-[clamp(20px,5.5vw,80px)] flex flex-col gap-1.5">
+                <span className={`${eyebrow} text-sky-deep`}>{levelName} · {LEVELS[levelId].name}</span>
+                <h2 id="complete-title" className={`${logoText} text-[clamp(56px,7vw,96px)] leading-[0.95]`}>Flag<br />reached!</h2>
+            </div>
+
+            <div role="dialog" aria-modal="true" aria-labelledby="complete-title"
+                className="absolute right-4 bottom-[clamp(20px,9vh,72px)] left-4 flex max-w-130 flex-col gap-5 rounded-[28px] bg-paper p-7 shadow-[0_8px_0_var(--color-edge),0_30px_60px_rgb(27_36_64/0.25)] sm:right-auto sm:left-[clamp(20px,5.5vw,80px)]">
+                <dl className="grid grid-cols-[1fr_1.25fr_1fr] gap-3">
+                    {[
+                        ["Time", formatTime(elapsed)],
+                        ["Pickups", <>{collected}<span className="text-xl text-subtle"> / {total}</span></>],
+                        ["Falls", String(deaths)],
+                    ].map(([label, value]) => (
+                        <div key={label as string} className="flex flex-col-reverse gap-0.5 rounded-2xl bg-white px-4.5 py-3.5 shadow-[0_4px_0_var(--color-edge-soft)]">
+                            <dd className="font-display text-[clamp(24px,3vw,32px)] leading-tight whitespace-nowrap tabular-nums">{value}</dd>
+                            <dt className="text-[13px] font-bold tracking-widest text-subtle uppercase">{label}</dt>
                         </div>
                     ))}
                 </dl>
-                <p className="mb-3.5 text-soft text-lift">
-                    {missing > 0
-                        ? `${missing === 1 ? "One pickup is" : `${missing} pickups are`} still out there. Go back for ${missing === 1 ? "it" : "them"}?`
-                        : "You found every pickup. Nice!"}
-                </p>
-                <nav aria-label="Level complete" className={`${menuGroup} -ml-6`}>
-                    {next && (
-                        <Link ref={first} href={`/play/${next}`} onClick={() => useGameStore.getState().resetLevel()} className={menuItemSelected}>
-                            Next level <small className="font-sans text-base font-bold text-muted [text-shadow:none]">{LEVELS[next].name}</small>
-                        </Link>
+                <p className="text-lg font-medium">{message}</p>
+                <div ref={actions} className="flex flex-wrap items-center gap-3.5">
+                    {next ? (
+                        <>
+                            <Link href={`/play/${next}`} onClick={() => useGameStore.getState().resetLevel()} className={btnPrimary}>
+                                Next level<ArrowIcon />
+                            </Link>
+                            <button type="button" onClick={onRestart} className={btnSecondary}>Play again</button>
+                        </>
+                    ) : (
+                        <button type="button" onClick={onRestart} className={btnPrimary}>Play again</button>
                     )}
-                    <button ref={next ? undefined : first} type="button" onClick={onRestart} className={next ? menuItem : menuItemSelected}>Play again</button>
-                    <Link href="/" className={menuItem}>Back to title</Link>
-                </nav>
+                    <Link href="/" className="ml-1.5 p-2 font-bold underline underline-offset-4 hover:text-sky">Title</Link>
+                </div>
             </div>
         </div>
     )
 }
 
-export default function Hud({ levelId, levelName, onRestart }: { levelId: LevelId, levelName: string, onRestart: () => void }) {
+export default function Hud({ levelId, levelName, onRestart }: { levelId:LevelId, levelName: string, onRestart: () => void }) {
     const paused = useGameStore((s) => s.paused)
     const complete = useGameStore((s) => s.levelComplete)
     const deaths = useGameStore((s) => s.deaths)
@@ -155,47 +162,41 @@ export default function Hud({ levelId, levelName, onRestart }: { levelId: LevelI
         }
     }, [])
 
-    const keycap = "inline-flex h-7.5 min-w-7.5 items-center justify-center rounded-[9px] border-2 border-ink/75 px-2 font-display text-[15px] font-semibold"
-
     return (
         <div className="pointer-events-none absolute inset-0 select-none text-ink [&_a]:pointer-events-auto [&_button]:pointer-events-auto">
-            <div className="absolute inset-x-0 top-0 h-50 bg-linear-to-b from-[rgb(9_28_25/0.55)] to-transparent" />
-
-            <div className="absolute inset-x-4 top-4 flex items-start justify-between gap-3 sm:inset-x-10 sm:top-7">
-                <div className="flex items-center gap-3 text-lift" aria-label={`${collected} of ${total} pickups collected`}>
-                    <CoinIcon />
-                    <span className="font-display text-[44px] leading-none font-semibold tabular-nums">
-                        {collected}<span className="text-[28px] text-soft"> / {total}</span>
-                    </span>
-                </div>
-                <div className="hidden flex-col items-center text-lift sm:flex">
-                    <span className="text-[15px] font-bold text-soft">{levelName}, {LEVELS[levelId].name}</span>
-                    <span className="font-display text-[34px] leading-[1.1] font-semibold tabular-nums">{formatTime(seconds)}</span>
-                </div>
-                <div className="flex items-center gap-5.5">
-                    <span className="flex items-center gap-2 text-lift">
-                        <FallIcon />
-                        <span className="font-display text-2xl font-semibold">{plural(deaths, "fall")}</span>
-                    </span>
+            {!complete && <>
+                <div className="absolute inset-x-4 top-4 flex items-start justify-between gap-3 sm:inset-x-10 sm:top-9">
+                    <div className="flex flex-col items-start gap-3.5">
+                        <div className={`${hudChip} flex items-center gap-2.5 py-2 pr-4.5 pl-2.5`} aria-label={`${collected} of ${total} pickups collected`}>
+                            <span className="flex size-11 items-center justify-center rounded-xl bg-sun-tint"><StarIcon /></span>
+                            <span className="font-display text-[34px] leading-none" aria-hidden="true">
+                                {collected}<span className="text-[22px] text-subtle"> / {total}</span>
+                            </span>
+                        </div>
+                        <div className={`${hudChip} flex items-center gap-2 py-1.5 pr-4 pl-2`}>
+                            <span className="flex size-8.5 items-center justify-center rounded-[10px] bg-sky-tint text-sky-deep"><FallIcon /></span>
+                            <span className="font-bold">{plural(deaths, "fall")}</span>
+                        </div>
+                    </div>
+                    <div className={`${hudChip} hidden items-center gap-3.5 px-5 py-2 md:flex`}>
+                        <span className="text-[15px] font-semibold text-muted">{levelName} · {LEVELS[levelId].name}</span>
+                        <span className="h-5.5 w-0.5 bg-edge-soft" />
+                        <span className="font-display text-[26px] leading-none tabular-nums">{formatTime(seconds)}</span>
+                    </div>
                     <button type="button" onClick={togglePause} aria-label="Pause (Esc)"
-                        className="grid size-14.5 shrink-0 cursor-pointer place-items-center rounded-full border-2 border-ink/90 bg-[rgb(9_28_25/0.3)] text-ink transition-colors hover:bg-ink/15">
+                        className={`${hudChip} flex size-15 shrink-0 cursor-pointer items-center justify-center transition-transform hover:-translate-y-0.5 active:translate-y-1`}>
                         <PauseIcon />
                     </button>
                 </div>
-            </div>
-
-            <CheckpointToast />
-
-            <div className="absolute bottom-6 left-4 hidden flex-wrap items-center gap-2.5 text-[15px] font-bold text-lift sm:bottom-8 sm:left-10 sm:flex">
-                <kbd className={keycap}>W</kbd><kbd className={keycap}>A</kbd><kbd className={keycap}>S</kbd><kbd className={keycap}>D</kbd>
-                <span className="mr-3.5">move</span>
-                <kbd className={`${keycap} min-w-19`}>Space</kbd><span className="mr-3.5">jump</span>
-                <kbd className={keycap}>Esc</kbd><span>pause</span>
-5">
-                        <kbd className="rounded-md bg-raised px-2 py-1 font-sans text-[13px] font-bold text-ink">{k}</kbd>{label}
-                    </span>
-                ))}
-            </div>
+    
+                <CheckpointToast />
+    
+                <div className="absolute bottom-9 left-10 hidden items-center gap-5 rounded-2xl bg-paper/85 px-4 py-2.5 text-sm font-semibold sm:flex">
+                    <span className="flex items-center gap-1.5">{["W", "A", "S", "D"].map((k) => <kbd key={k} className={keycap}>{k}</kbd>)}Move</span>
+                    <span className="flex items-center gap-1.5"><kbd className={`${keycap} min-w-16`}>Space</kbd>Jump</span>
+                    <span className="flex items-center gap-1.5"><kbd className={keycap}>Esc</kbd>Pause</span>
+                </div>
+            </>}
 
             {paused && !complete && <PauseMenu levelId={levelId} onRestart={onRestart} />}
             {complete && <LevelComplete levelId={levelId} levelName={levelName} onRestart={onRestart} />}

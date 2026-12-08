@@ -1,29 +1,48 @@
-/**
- * Title-screen menu item: plain text that gets a rounded outline when chosen.
- * Put `menuGroup` on the list and `menuItemSelected` on the default item; the
- * default gives up its outline while another item is hovered.
- */
-export const menuGroup = "group/menu flex flex-col gap-1"
+// Chunky toy-block controls, like the platforms in the levels: a solid bottom edge that lifts
+// on hover and collapses when pressed.
+const press =
+    "cursor-pointer transition-[transform,box-shadow,background-color] duration-100 " +
+    "hover:-translate-y-0.5 active:translate-y-1 motion-reduce:transition-none motion-reduce:hover:translate-y-0"
 
-const menuBase =
-    "inline-flex w-fit cursor-pointer items-center gap-3.5 rounded-full border-2 px-6 py-2 " +
-    "font-display text-[clamp(22px,2.2vw,28px)] leading-tight font-semibold text-ink text-lift transition-colors " +
-    "hover:border-ink/90 hover:bg-ink/10 focus-visible:border-ink/90 focus-visible:bg-ink/10 focus-visible:outline-none"
+const blockBase =
+    `${press} flex w-full items-center gap-3.5 rounded-2xl px-5.5 py-3 text-left font-display text-[28px] leading-tight text-ink`
 
-export const menuItem = `${menuBase} border-transparent`
+const blockPaper =
+    "bg-paper shadow-[0_6px_0_var(--color-edge),0_14px_26px_rgb(27_36_64/0.2)] hover:shadow-[0_9px_0_var(--color-edge),0_18px_30px_rgb(27_36_64/0.22)] " +
+    "active:shadow-[0_2px_0_var(--color-edge),0_6px_14px_rgb(27_36_64/0.2)]"
 
-export const menuItemSelected =
-    `${menuBase} border-ink/90 bg-ink/10 group-hover/menu:not-hover:border-transparent group-hover/menu:not-hover:bg-transparent`
+const blockSun =
+    "bg-sun shadow-[0_6px_0_var(--color-sun-deep),0_14px_26px_rgb(27_36_64/0.2)] hover:shadow-[0_9px_0_var(--color-sun-deep),0_18px_30px_rgb(27_36_64/0.22)] " +
+    "active:shadow-[0_2px_0_var(--color-sun-deep),0_6px_14px_rgb(27_36_64/0.2)]"
 
-/** The one filled button on a screen. */
+/** Menu block: cream, or sunny yellow when selected / primary. */
+export const block = (on = false) => `${blockBase} ${on ? blockSun : blockPaper}`
+
+/** Yellow call-to-action button. */
 export const btnPrimary =
-    "inline-flex cursor-pointer items-center justify-center gap-3 rounded-full bg-ink px-8 py-3.5 font-display text-2xl " +
-    "font-semibold text-deep shadow-[0_10px_30px_rgb(0_0_0/0.25)] transition-[box-shadow,transform] " +
-    "hover:shadow-[0_0_0_6px_rgb(246_242_230/0.2),0_10px_30px_rgb(0_0_0/0.25)] active:translate-y-0.5"
+    `${press} inline-flex min-h-13 items-center justify-center gap-2.5 rounded-2xl bg-sun px-7 font-display text-[22px] text-ink ` +
+    "shadow-[0_5px_0_var(--color-sun-deep)] hover:shadow-[0_7px_0_var(--color-sun-deep)] active:shadow-[0_2px_0_var(--color-sun-deep)]"
 
-export const displayHeading = "font-display font-semibold leading-[1.05]"
+/** White secondary button. */
+export const btnSecondary =
+    `${press} inline-flex min-h-13 items-center justify-center gap-2.5 rounded-2xl bg-white px-7 font-display text-[22px] text-ink ` +
+    "shadow-[0_5px_0_var(--color-edge-soft)] hover:shadow-[0_7px_0_var(--color-edge-soft)] active:shadow-[0_2px_0_var(--color-edge-soft)]"
 
-/** Painted scrim that darkens the left of a scene so text reads over it. */
-export const scrimLeft =
-    "bg-[linear-gradient(90deg,rgb(9_28_25/0.8)_0,rgb(9_28_25/0.5)_34%,rgb(9_28_25/0)_58%)] " +
-    "max-md:bg-[linear-gradient(90deg,rgb(9_28_25/0.82),rgb(9_28_25/0.55))]"
+/** Blue button for "go play" actions. */
+export const btnGo =
+    `${press} inline-flex min-h-15 items-center justify-center gap-3 rounded-2xl bg-sky px-8 font-display text-[26px] text-white ` +
+    "shadow-[0_6px_0_var(--color-sky-deep),0_14px_26px_rgb(27_36_64/0.2)] hover:shadow-[0_8px_0_var(--color-sky-deep),0_16px_28px_rgb(27_36_64/0.22)] " +
+    "active:shadow-[0_2px_0_var(--color-sky-deep)]"
+
+/** Solid cream chip that sits over the 3D view. */
+export const hudChip = "rounded-2xl bg-paper text-ink shadow-[0_5px_0_var(--color-edge),0_12px_22px_rgb(27_36_64/0.18)]"
+
+/** Small keycap used in control hints. */
+export const keycap =
+    "inline-flex h-8 min-w-8 items-center justify-center rounded-[9px] bg-paper px-2 font-sans text-[13px] font-bold text-ink shadow-[0_3px_0_var(--color-edge)]"
+
+/** Logo-style headline: cream letters with a stacked navy extrusion. */
+export const logoText =
+    "font-display text-snow [text-shadow:0_2px_0_#1b2440,0_4px_0_#1b2440,0_6px_0_#1b2440,0_8px_0_#1b2440,0_18px_30px_rgb(27_36_64/0.35)]"
+
+export const eyebrow = "text-sm font-bold tracking-[0.12em] uppercase"

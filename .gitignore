@@ -42,3 +42,6 @@ next-env.d.ts
 
 # python
 __pycache__/
+
+# blender backdrop renders (copy finals into public/art)
+assets-src/ui-art/renders/

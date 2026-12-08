@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
-import { Fredoka, Nunito } from "next/font/google";
+import { Lilita_One, Rubik } from "next/font/google";
 import "./globals.css";
 
-const nunito = Nunito({ subsets: ["latin"], variable: "--font-nunito" });
-const fredoka = Fredoka({ subsets: ["latin"], variable: "--font-fredoka" });
+const rubik = Rubik({ subsets: ["latin"], variable: "--font-rubik" });
+const lilita = Lilita_One({ subsets: ["latin"], weight: "400", variable: "--font-lilita" });
 
 export const metadata: Metadata = {
   title: "3D Platformer",
@@ -12,8 +12,8 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${nunito.variable} ${fredoka.variable} h-full antialiased`}>
-      <body className="min-h-full flex flex-col bg-deep font-sans text-ink">{children}</body>
+    <html lang="en" className={`${rubik.variable} ${lilita.variable} h-full antialiased`}>
+      <body className="min-h-full flex flex-col bg-cream font-sans text-ink">{children}</body>
     </html>
   );
 }

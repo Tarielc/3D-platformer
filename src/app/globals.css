@@ -1,47 +1,44 @@
 @import "tailwindcss";
 
 @theme inline {
-  --font-sans: var(--font-nunito), system-ui, sans-serif;
-  --font-display: var(--font-fredoka), var(--font-nunito), sans-serif;
+  --font-sans: var(--font-rubik), system-ui, sans-serif;
+  --font-display: var(--font-lilita), var(--font-rubik), sans-serif;
 }
 
-/* "Floating isles": misty forest greens, cream ink, gold pickups, a red-scarf accent. */
+/* "Above the clouds": cream and navy over golden-hour sky, with the level kit's block colours as accents. */
 @theme {
-  --color-deep: #0e2a27;
-  --color-canopy: #0b231f;
-  --color-forest: #143834;
-  --color-stone: #1f4a44;
-  --color-stone-edge: #0a201d;
-  --color-ink: #f6f2e6;
-  --color-soft: #e1eee8;
-  --color-muted: #bfd8cf;
-  --color-gold: #ffd36b;
-  --color-gold-deep: #c9932a;
-  --color-coral: #ef5b48;
-  --color-mint: #5ee0c8;
-}
-
-/* Text set straight onto painted scenes. */
-@utility text-glow {
-  text-shadow: 0 0 30px rgb(220 246 232 / 0.42), 0 4px 26px rgb(4 18 16 / 0.55);
-}
-
-@utility text-lift {
-  text-shadow: 0 2px 12px rgb(4 18 16 / 0.6);
+  --color-cream: #fcefe0;
+  --color-paper: #fff6e6;
+  --color-snow: #fff8ec;
+  --color-sand: #f4d9be;
+  --color-edge: #c9b494;
+  --color-edge-soft: #e6d3b6;
+  --color-ink: #1b2440;
+  --color-muted: #4a5272;
+  --color-subtle: #6b7290;
+  --color-mist: #c9cfe6;
+  --color-sun: #ffc23d;
+  --color-sun-deep: #c2801a;
+  --color-sun-tint: #fff1c9;
+  --color-sky: #2e7fd6;
+  --color-sky-deep: #1e5bb0;
+  --color-sky-tint: #e5eefc;
+  --color-leaf: #3ba55c;
+  --color-leaf-deep: #2a7a45;
+  --color-leaf-tint: #e3f4e8;
+  --color-ember: #c0392b;
+  --color-ember-tint: #fce5e2;
 }
 
 html {
-  background: var(--color-deep);
+  background: var(--color-cream);
   color: var(--color-ink);
-  color-scheme: dark;
+  color-scheme: light;
 }
 
-/* In the base layer so utilities (like the menu items' own focus outline) can override it. */
-@layer base {
-  :focus-visible {
-    outline: 3px solid var(--color-mint);
-    outline-offset: 3px;
-  }
+:focus-visible {
+  outline: 3px solid var(--color-sky);
+  outline-offset: 3px;
 }
 
 @media (prefers-reduced-motion: no-preference) {

@@ -1,21 +1,34 @@
 "use client"
 
 import Image from "next/image"
+import Link from "next/link"
 import { DEFAULT_SKIN_ID, SKINS, type SkinId, useSettingsStore } from "@/game/store/settingsStore"
-import { CharacterPortrait, SKIN_LINES } from "./art"
+import { HERO_ART } from "./heroes"
+import { PlayIcon } from "./icons"
+import { btnPrimary } from "./styles"
 import { useHydrated } from "./useHydrated"
 
 const SKIN_IDS = Object.keys(SKINS) as SkinId[]
 
-/** Home-page hero cards. Picking one saves it as the skin used in game. */
-export default function CharacterPicker() {
+function useSkin() {
     const hydrated = useHydrated()
     const stored = useSettingsStore((s) => s.skin)
+    return hydrated ? stored : DEFAULT_SKIN_ID
+}
+
+/** "Play as <hero>" for the hero currently picked. */
+export function PlayAsLink({ level }: { level: string }) {
+    const skin = useSkin()
+    return <Link href={`/play/${level}`} className={btnPrimary}><PlayIcon />Play as {SKINS[skin].name}</Link>
+}
+
+/** Home-page hero cards. Picking one saves it as the skin used in game. */
+export default function CharacterPicker() {
+    const skin = useSkin()
     const setSkin = useSettingsStore((s) => s.setSkin)
-    const skin = hydrated ? stored : DEFAULT_SKIN_ID
 
     return (
-        <div className="grid grid-cols-[repeat(auto-fit,minmax(260px,1fr))] gap-7">
+        <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,300px),1fr))] gap-8">
             {SKIN_IDS.map((id) => {
                 const on = id === skin
                 return (
@@ -24,23 +37,26 @@ export default function CharacterPicker() {
                         type="button"
                         aria-pressed={on}
                         onClick={() => setSkin(id)}
-                        className={`flex cursor-pointer flex-col gap-3.5 rounded-[30px] border-2 bg-forest p-3.5 pb-5 text-left transition-[transform,border-color] hover:-translate-y-1 ${
-                            on ? "border-ink/90 shadow-[0_0_0_6px_rgb(246_242_230/0.08)]" : "border-transparent"
+                        className={`group flex cursor-pointer flex-col overflow-hidden rounded-3xl bg-white text-left transition-transform duration-150 hover:-translate-y-1 motion-reduce:transition-none ${
+                            on
+                                ? "shadow-[0_0_0_4px_var(--color-sun),0_6px_0_4px_var(--color-sun-deep),0_20px_40px_rgb(27_36_64/0.14)]"
+                                : "shadow-[0_6px_0_var(--color-edge-soft),0_20px_40px_rgb(27_36_64/0.1)]"
                         }`}
                     >
-                        <span className="relative flex h-57.5 items-end justify-center overflow-hidden rounded-[20px] pb-9">
-                            <Image src="/art/hero-card.svg" alt="" fill sizes="(min-width: 900px) 33vw, 100vw" className="object-cover object-bottom" />
-                            <span className="relative"><CharacterPortrait id={id} width={150} /></span>
+                        <span className="relative block h-85 overflow-hidden bg-sand">
+                            {/* The render frames the hero at ~72% across; pin that point to the middle of the card. */}
+                            <Image src={HERO_ART[id].render} alt="" width={1600} height={900} sizes="(min-width: 1024px) 760px, 180vw"
+                                className="absolute top-[-6%] left-1/2 h-[120%] w-auto max-w-none -translate-x-[72%]" />
                         </span>
-                        <span className="flex items-center justify-between gap-3 px-2.5">
-                            <span className="font-display text-[30px] font-semibold">{SKINS[id].name}</span>
-                            <span className={`rounded-full border-2 px-4 py-1 text-[15px] font-bold ${
-                                on ? "border-ink bg-ink text-deep" : "border-ink/35 text-muted"
-                            }`}>
-                                {on ? "Selected" : "Select"}
+                        <span className="flex items-center justify-between gap-3 px-6.5 pt-5.5 pb-6.5">
+                            <span className="flex flex-col">
+                                <span className="font-display text-[30px] leading-tight">{SKINS[id].name}</span>
+                                <span className="text-muted">{HERO_ART[id].line}</span>
+                            </span>
+                            <span className={`shrink-0 rounded-full px-3.5 py-1.5 text-sm font-bold ${on ? "bg-sun text-ink" : "bg-sky-tint text-sky-deep"}`}>
+                                {on ? "Selected" : "Pick"}
                             </span>
                         </span>
-                        <span className="px-2.5 text-muted">{SKIN_LINES[id]}</span>
                     </button>
                 )
             })}

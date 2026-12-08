@@ -1,112 +1,107 @@
 "use client"
 
-import { Suspense } from "react"
-import dynamic from "next/dynamic"
+import { Suspense, useEffect, useRef } from "react"
 import Image from "next/image"
 import Link from "next/link"
-import { useSearchParams } from "next/navigation"
+import { useRouter, useSearchParams } from "next/navigation"
 import { DEFAULT_SKIN_ID, SKINS, type SkinId, useSettingsStore } from "@/game/store/settingsStore"
-import { isLevelId, LEVEL_IDS, type LevelId } from "@/game/level/level"
-import { SKIN_COLORS, SKIN_LINES } from "./art"
-import { BackIcon, PlayIcon, RotateIcon } from "./icons"
-import { btnPrimary, menuItem } from "./styles"
+import { isLevelId, LEVEL_IDS, LEVELS, type LevelId } from "@/game/level/level"
+import { HERO_ART } from "./heroes"
+import { BackIcon, PlayIcon } from "./icons"
+import { block, btnGo, eyebrow, keycap } from "./styles"
 import { useHydrated } from "./useHydrated"
 
-const CharacterPreview = dynamic(() => import("@/game/preview/CharacterPreview"), {
-    ssr: false,
-    loading: () => <div className="grid h-full place-items-center text-muted text-lift">Loading preview…</div>,
-})
-
 const SKIN_IDS = Object.keys(SKINS) as SkinId[]
-const FIRST_LEVEL = LEVEL_IDS[0]
 
-/** The level the player opened this screen from (`/select?from=level-2`), if any. */
-function useFromLevel(): LevelId | null {
-    const from = useSearchParams().get("from")
-    return from && isLevelId(from) ? from : null
-}
-
-const backClass = `${menuItem} text-[22px]!`
-
-function BackLinkView({ href }: { href: string }) {
-    return <Link href={href} className={backClass}><BackIcon />Back</Link>
-}
-
-function BackLink() {
-    const from = useFromLevel()
-    return <BackLinkView href={from ? `/play/${from}` : "/"} />
-}
-
-function PlayLinkView({ skin, level }: { skin: SkinId, level: LevelId }) {
-    return (
-        <Link href={`/play/${level}`} className={`${btnPrimary} self-start`}>
-            <PlayIcon />Play as {SKINS[skin].name}
-        </Link>
-    )
-}
-
-function PlayLink({ skin }: { skin: SkinId }) {
-    const from = useFromLevel()
-    return <PlayLinkView skin={skin} level={from ?? FIRST_LEVEL} />
-}
-
-export default function CharacterSelect() {
+function Screen({ from }: { from: LevelId | null }) {
+    const router = useRouter()
     const hydrated = useHydrated()
     const stored = useSettingsStore((s) => s.skin)
     const setSkin = useSettingsStore((s) => s.setSkin)
     const skin = hydrated ? stored : DEFAULT_SKIN_ID
+    const radios = useRef<Partial<Record<SkinId, HTMLButtonElement | null>>>({})
+
+    const level = from ?? LEVEL_IDS[0]
+    const playHref = `/play/${level}`
+    const backHref = from ? `/play/${from}` : "/"
+
+    // Esc goes back, like the pause menu's Back.
+    useEffect(() => {
+        const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") router.push(backHref) }
+        window.addEventListener("keydown", onKey)
+        return () => window.removeEventListener("keydown", onKey)
+    }, [router, backHref])
+
+    // Radio-group keys: arrows move the selection, Enter starts the level.
+    const onRadioKey = (e: React.KeyboardEvent) => {
+        if (e.key === "Enter") { e.preventDefault(); router.push(playHref); return }
+        const step = e.key === "ArrowDown" || e.key === "ArrowRight" ? 1 : e.key === "ArrowUp" || e.key === "ArrowLeft" ? -1 : 0
+        if (!step) return
+        e.preventDefault()
+        const next = SKIN_IDS[(SKIN_IDS.indexOf(skin) + step + SKIN_IDS.length) % SKIN_IDS.length]
+        setSkin(next)
+        radios.current[next]?.focus()
+    }
 
     return (
-        <main className="relative flex min-h-dvh flex-1 flex-col overflow-hidden leading-normal">
-            <Image src="/art/select.svg" alt="" fill loading="eager" sizes="100vw" className="object-cover object-[32%_50%]" />
-            <div className="absolute inset-0 bg-[linear-gradient(270deg,rgb(9_28_25/0.82)_0,rgb(9_28_25/0.55)_36%,rgb(9_28_25/0)_54%)] max-md:bg-[linear-gradient(rgb(9_28_25/0.1),rgb(9_28_25/0.75)_60%)]" />
-
-            <div className="relative grid flex-1 grid-cols-1 md:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
-                <section aria-label="Preview" className="relative flex min-h-[min(560px,58vh)] flex-col">
-                    <div className="absolute top-6 left-4 z-10 sm:left-7">
-                        <Suspense fallback={<BackLinkView href="/" />}><BackLink /></Suspense>
-                    </div>
-                    <div className="min-h-0 flex-1 cursor-grab pt-16 active:cursor-grabbing">
-                        {hydrated && <CharacterPreview skin={skin} />}
-                    </div>
-                    <p className="flex items-center justify-center gap-2.5 pb-6 text-[15px] font-bold text-lift">
-                        <RotateIcon />Drag to rotate
-                    </p>
-                </section>
-
-                <section className="flex flex-col justify-center gap-3.5 px-[max(16px,5vw)] pt-4 pb-12 md:py-16">
-                    <h1 className="font-display text-[clamp(44px,4.4vw,64px)] leading-none font-bold text-glow">Choose your hero</h1>
-                    <p className="mb-4 text-muted">Looks only: every hero runs and jumps the same way.</p>
-                    <div role="radiogroup" aria-label="Heroes" className="flex max-w-120 flex-col gap-1.5 md:-ml-6">
-                        {SKIN_IDS.map((id) => {
-                            const on = id === skin
-                            return (
-                                <button
-                                    key={id}
-                                    type="button"
-                                    role="radio"
-                                    aria-checked={on}
-                                    onClick={() => setSkin(id)}
-                                    className={`flex w-full cursor-pointer items-center gap-4 rounded-full border-2 px-6 py-3 text-left transition-colors ${
-                                        on ? "border-ink/90 bg-ink/10" : "border-transparent hover:bg-ink/7"
-                                    }`}
-                                >
-                                    <span className="size-5.5 flex-none rounded-[7px] border-2 border-ink/70" style={{ background: SKIN_COLORS[id] }} />
-                                    <span className="flex min-w-0 flex-col">
-                                        <span className="font-display text-[32px] leading-[1.15] font-semibold text-lift">{SKINS[id].name}</span>
-                                        <span className="text-[15px] text-muted">{SKIN_LINES[id]}</span>
-                                    </span>
-                                </button>
-                            )
-                        })}
-                    </div>
-                    <div className="mt-6 flex">
-                        <Suspense fallback={<PlayLinkView skin={skin} level={FIRST_LEVEL} />}>
-                            <PlayLink skin={skin} />
-                        </Suspense>
-                    </div>
-                </section>
+        <div className="relative flex min-h-dvh flex-1 flex-col bg-sand lg:block lg:h-dvh lg:min-h-160 lg:overflow-hidden">
+            <div className="relative aspect-video w-full lg:absolute lg:inset-0 lg:aspect-auto">
+                {SKIN_IDS.map((id) => (
+                    <Image key={id} src={HERO_ART[id].render} alt={id === skin ? HERO_ART[id].alt : ""} fill sizes="100vw"
+                        loading="eager" fetchPriority={id === skin ? "high" : "low"} aria-hidden={id !== skin}
+                        className={`object-cover object-[72%_50%] transition-opacity duration-300 motion-reduce:transition-none ${id === skin ? "opacity-100" : "opacity-0"}`} />
+                ))}
             </div>
-        </main>
+
+            <div className="relative flex flex-1 flex-col px-[clamp(20px,5.5vw,80px)] pt-8 pb-10 lg:absolute lg:top-[clamp(28px,7vh,56px)] lg:bottom-[clamp(28px,8vh,64px)] lg:left-0 lg:w-[calc(470px+clamp(20px,5.5vw,80px))] lg:p-0 lg:pl-[clamp(20px,5.5vw,80px)]">
+                <Link href={backHref}
+                    className="inline-flex min-h-11.5 items-center gap-2.5 self-start rounded-xl bg-paper pr-4.5 pl-3 font-bold text-ink shadow-[0_4px_0_var(--color-edge)] transition-transform hover:-translate-y-px">
+                    <BackIcon />{from ? "Back to game" : "Title"}
+                </Link>
+                <span className={`${eyebrow} mt-[clamp(20px,5vh,44px)] text-sky-deep`}>Choose your hero</span>
+                <h1 className="mt-2 font-display text-[clamp(44px,4.5vw,64px)] leading-none">Who&apos;s jumping today?</h1>
+
+                <div role="radiogroup" aria-label="Hero" onKeyDown={onRadioKey} className="mt-[clamp(20px,4vh,34px)] flex flex-col gap-4">
+                    {SKIN_IDS.map((id) => {
+                        const on = id === skin
+                        return (
+                            <button key={id} ref={(el) => { radios.current[id] = el }} type="button" role="radio" aria-checked={on}
+                                tabIndex={on ? 0 : -1} onClick={() => setSkin(id)} className={`${block(on)} py-3.5`}>
+                                <span className="size-10 shrink-0 rounded-xl shadow-[inset_0_-5px_0_rgb(0_0_0/0.18)]" style={{ background: HERO_ART[id].color }} />
+                                <span className="flex flex-col">
+                                    <span className="text-[28px] leading-tight">{SKINS[id].name}</span>
+                                    <span className="font-sans text-[15px] leading-snug text-[#4a4636]">{HERO_ART[id].line}</span>
+                                </span>
+                            </button>
+                        )
+                    })}
+                </div>
+
+                <div className="mt-10 flex flex-wrap items-center gap-5 lg:mt-auto">
+                    <Link href={playHref} className={btnGo}>Play as {SKINS[skin].name}<PlayIcon /></Link>
+                    <span className="text-[15px] leading-snug font-semibold">{level.replace(/^level-(\d+)$/, "Level $1")}<br />{LEVELS[level].name}</span>
+                </div>
+            </div>
+
+            <div className="absolute right-14 bottom-12 hidden items-center gap-5.5 rounded-2xl bg-paper/85 px-4 py-2.5 text-[15px] font-semibold lg:flex">
+                <span className="flex items-center gap-2"><kbd className={keycap}>↑</kbd><kbd className={keycap}>↓</kbd>Switch</span>
+                <span className="flex items-center gap-2"><kbd className={keycap}>Enter</kbd>Play</span>
+                <span className="flex items-center gap-2"><kbd className={keycap}>Esc</kbd>Back</span>
+            </div>
+        </div>
+    )
+}
+
+/** Reads `?from=<level>` (the level whose pause menu opened this screen) so Back and Play return there. */
+function ScreenFromParams() {
+    const from = useSearchParams().get("from")
+    return <Screen from={from && isLevelId(from) ? from : null} />
+}
+
+export default function CharacterSelect() {
+    return (
+        <Suspense fallback={<Screen from={null} />}>
+            <ScreenFromParams />
+        </Suspense>
     )
 }
