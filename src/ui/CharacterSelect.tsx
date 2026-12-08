@@ -50,28 +50,28 @@ function Screen({ from }: { from: LevelId | null }) {
 
     return (
         <div className="relative flex min-h-dvh flex-1 flex-col bg-sand lg:block lg:h-dvh lg:min-h-160 lg:overflow-hidden">
-            <div className="relative aspect-video w-full lg:absolute lg:inset-0 lg:aspect-auto">
+            <div className="relative aspect-[16/11] w-full sm:aspect-video lg:absolute lg:inset-0 lg:aspect-auto">
                 {SKIN_IDS.map((id) => (
                     <Image key={id} src={HERO_ART[id].render} alt={id === skin ? HERO_ART[id].alt : ""} fill sizes="100vw" quality={90}
                         loading="eager" fetchPriority={id === skin ? "high" : "low"} aria-hidden={id !== skin}
-                        className={`object-cover object-[72%_50%] transition-opacity duration-300 motion-reduce:transition-none ${id === skin ? "opacity-100" : "opacity-0"}`} />
+                        className={`object-cover object-[76%_50%] transition-opacity duration-300 motion-reduce:transition-none ${id === skin ? "opacity-100" : "opacity-0"}`} />
                 ))}
             </div>
 
-            <div className="relative flex flex-1 flex-col px-[clamp(20px,5.5vw,80px)] pt-8 pb-10 lg:absolute lg:top-[clamp(28px,7vh,56px)] lg:bottom-[clamp(28px,8vh,64px)] lg:left-0 lg:w-[calc(470px+clamp(20px,5.5vw,80px))] lg:p-0 lg:pl-[clamp(20px,5.5vw,80px)]">
+            <div className="flex flex-1 flex-col px-[clamp(20px,5.5vw,80px)] lg:relative pt-6 sm:pt-8 lg:absolute lg:top-[clamp(28px,7vh,56px)] lg:bottom-[clamp(28px,8vh,64px)] lg:left-0 lg:w-[calc(470px+clamp(20px,5.5vw,80px))] lg:p-0 lg:pl-[clamp(20px,5.5vw,80px)]">
                 <Link href={backHref}
-                    className="inline-flex min-h-11.5 items-center gap-2.5 self-start rounded-xl bg-paper pr-4.5 pl-3 font-bold text-ink shadow-[0_4px_0_var(--color-edge)] transition-transform hover:-translate-y-px">
+                    className="absolute top-4 left-[clamp(20px,5.5vw,80px)] z-10 inline-flex min-h-11.5 items-center gap-2.5 self-start rounded-xl lg:static bg-paper pr-4.5 pl-3 font-bold text-ink shadow-[0_4px_0_var(--color-edge)] transition-transform hover:-translate-y-px">
                     <BackIcon />{from ? "Back to game" : "Title"}
                 </Link>
-                <span className={`${eyebrow} mt-[clamp(20px,5vh,44px)] text-sky-deep`}>Choose your hero</span>
-                <h1 className="mt-2 font-display text-[clamp(44px,4.5vw,64px)] leading-none">Who&apos;s jumping today?</h1>
+                <span className={`${eyebrow} text-sky-deep lg:mt-[clamp(20px,5vh,44px)]`}>Choose your hero</span>
+                <h1 className="mt-2 font-display text-[clamp(40px,4.5vw,64px)] leading-none">Who&apos;s jumping today?</h1>
 
-                <div ref={group} role="radiogroup" aria-label="Hero" className="mt-[clamp(20px,4vh,34px)] flex flex-col gap-4">
+                <div ref={group} role="radiogroup" aria-label="Hero" className="mt-[clamp(20px,4vh,34px)] flex flex-col gap-3 sm:gap-4">
                     {SKIN_IDS.map((id) => {
                         const on = id === skin
                         return (
                             <button key={id} ref={(el) => { radios.current[id] = el }} type="button" role="radio" aria-checked={on}
-                                tabIndex={on ? 0 : -1} onClick={() => setSkin(id)} className={`${block(on)} py-3.5`}>
+                                tabIndex={on ? 0 : -1} onClick={() => setSkin(id)} className={`${block(on)} py-2.5 sm:py-3.5`}>
                                 <span className="size-10 shrink-0 rounded-xl shadow-[inset_0_-5px_0_rgb(0_0_0/0.18)]" style={{ background: HERO_ART[id].color }} />
                                 <span className="flex flex-col">
                                     <span className="text-[28px] leading-tight">{SKINS[id].name}</span>
@@ -82,9 +82,9 @@ function Screen({ from }: { from: LevelId | null }) {
                     })}
                 </div>
 
-                <div className="mt-10 flex flex-wrap items-center gap-5 lg:mt-auto">
+                <div className="sticky bottom-0 z-10 -mx-[clamp(20px,5.5vw,80px)] mt-8 flex flex-wrap items-center gap-5 bg-sand/90 px-[clamp(20px,5.5vw,80px)] pt-4 pb-[max(16px,env(safe-area-inset-bottom))] backdrop-blur-md lg:static lg:mx-0 lg:mt-auto lg:bg-transparent lg:p-0 lg:backdrop-blur-none">
                     <Link href={playHref} className={btnGo}>Play as {SKINS[skin].name}<PlayIcon /></Link>
-                    <span className="text-[15px] leading-snug font-semibold">{level.replace(/^level-(\d+)$/, "Level $1")}<br />{LEVELS[level].name}</span>
+                    <span className="hidden text-[15px] leading-snug font-semibold sm:inline">{level.replace(/^level-(\d+)$/, "Level $1")}<br />{LEVELS[level].name}</span>
                 </div>
             </div>
 

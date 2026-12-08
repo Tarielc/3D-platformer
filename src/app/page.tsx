@@ -40,12 +40,27 @@ function Key({ children, wide = false }: { children: React.ReactNode, wide?: boo
     )
 }
 
+/** The on-screen controls as they look in game, shown instead of the keys on touch screens. */
+function TouchHint() {
+    return (
+        <>
+            <div className="hidden items-center justify-between gap-6 pointer-coarse:flex" aria-hidden="true">
+                <span className="relative flex size-28 items-center justify-center rounded-full bg-snow/15 ring-2 ring-snow/60">
+                    <span className="size-14 translate-x-3 -translate-y-2 rounded-full bg-paper shadow-[0_4px_0_var(--color-edge)]" />
+                </span>
+                <span className="flex size-24 items-center justify-center rounded-full bg-sun font-display text-2xl text-ink shadow-[0_6px_0_var(--color-sun-deep)]">Jump</span>
+            </div>
+            <p className="hidden text-mist pointer-coarse:block">Drag anywhere on the left half to move · tap Jump · the pause button is top right</p>
+        </>
+    )
+}
+
 export default function Home() {
     return (
         <div className="flex-1 overflow-x-hidden text-[17px] leading-normal">
             <section id="top" className="relative h-[clamp(640px,100svh,960px)] overflow-hidden">
                 <Image src="/art/title.jpg" alt="" fill loading="eager" fetchPriority="high" sizes="100vw" quality={90}
-                    className="object-cover object-[62%_40%]" />
+                    className="object-cover object-[88%_40%] sm:object-[62%_40%]" />
                 <div className="absolute inset-x-0 bottom-0 h-38 bg-linear-to-b from-cream/0 to-cream" />
                 <div className={`${sectionPad} relative flex h-full flex-col pt-[clamp(32px,6vh,60px)] pb-[clamp(40px,8vh,72px)]`}>
                     <div className="flex flex-col items-start gap-3.5">
@@ -68,8 +83,8 @@ export default function Home() {
             </section>
 
             <main>
-                <section id="heroes" className={`${sectionPad} scroll-mt-4 pt-10 pb-28`}>
-                    <div className="mb-10 flex flex-wrap items-end justify-between gap-6">
+                <section id="heroes" className={`${sectionPad} scroll-mt-4 pt-10 pb-18 sm:pb-28`}>
+                    <div className="mb-8 flex flex-wrap items-end justify-between gap-6 sm:mb-10">
                         <div className="flex max-w-160 flex-col gap-2.5">
                             <span className={`${eyebrow} text-sky`}>Heroes</span>
                             <h2 className="font-display text-[clamp(44px,5vw,60px)] leading-none">Pick who makes the jump</h2>
@@ -81,18 +96,19 @@ export default function Home() {
                 </section>
 
                 <section id="how" className="scroll-mt-4 bg-ink text-snow">
-                    <div className={`${sectionPad} grid grid-cols-1 items-start gap-16 py-26 lg:grid-cols-[5fr_7fr] lg:gap-18`}>
+                    <div className={`${sectionPad} grid grid-cols-1 items-start gap-12 py-18 sm:gap-16 sm:py-26 lg:grid-cols-[5fr_7fr] lg:gap-18`}>
                         <div className="flex flex-col gap-7">
                             <span className={`${eyebrow} text-sun`}>How to play</span>
                             <h2 className="font-display text-[clamp(44px,5vw,60px)] leading-none">Run, jump, reach the flag</h2>
-                            <div className="flex flex-wrap items-end gap-7">
+                            <div className="flex flex-wrap items-end gap-7 pointer-coarse:hidden">
                                 <div className="grid grid-cols-[repeat(3,64px)] gap-2.5" aria-label="W, A, S and D keys">
                                     <span /><Key>W</Key><span />
                                     <Key>A</Key><Key>S</Key><Key>D</Key>
                                 </div>
                                 <Key wide>Space</Key>
                             </div>
-                            <p className="text-mist">WASD or the arrow keys to move · Space to jump · Esc to pause</p>
+                            <p className="text-mist pointer-coarse:hidden">WASD or the arrow keys to move · Space to jump · Esc to pause</p>
+                            <TouchHint />
                         </div>
                         <div className="grid grid-cols-1 gap-5.5 text-ink sm:grid-cols-2">
                             {TIPS.map((t) => (
@@ -106,8 +122,8 @@ export default function Home() {
                     </div>
                 </section>
 
-                <section id="levels" className={`${sectionPad} scroll-mt-4 py-26`}>
-                    <div className="mb-10 flex max-w-160 flex-col gap-2.5">
+                <section id="levels" className={`${sectionPad} scroll-mt-4 py-18 sm:py-26`}>
+                    <div className="mb-8 flex max-w-160 flex-col gap-2.5 sm:mb-10">
                         <span className={`${eyebrow} text-sky`}>Levels</span>
                         <h2 className="font-display text-[clamp(44px,5vw,60px)] leading-none">Three islands up</h2>
                         <p className="text-[19px] text-muted">Start at the bottom, or jump straight to the one you want.</p>
@@ -132,7 +148,7 @@ export default function Home() {
             </main>
 
             <footer className={`${sectionPad} flex flex-wrap items-center justify-between gap-4 border-t-2 border-edge-soft pt-8 pb-11 text-muted`}>
-                <span><span className="mr-3.5 font-display text-2xl text-ink">3D Platformer</span>Built with React Three Fiber and Rapier.</span>
+                <span className="flex flex-col sm:block"><span className="mr-3.5 font-display text-2xl text-ink">3D Platformer</span>Built with React Three Fiber and Rapier.</span>
                 <a href="#top" className="font-bold text-ink hover:text-sky">Back to the title</a>
             </footer>
         </div>

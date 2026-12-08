@@ -50,18 +50,18 @@ function PauseMenu({ levelId, onRestart }: { levelId: LevelId, onRestart: () => 
     const resume = useRef<HTMLButtonElement>(null)
     useEffect(() => { resume.current?.focus() }, [])
 
-    const item = `${block()} min-h-14 py-2.5 text-[23px]`
+    const item = `${block()} min-h-14 py-2.5 text-[23px] short:min-h-12 short:text-[20px]`
     return (
-        <div className="pointer-events-auto absolute inset-0 flex items-center justify-center bg-ink/45 p-4 backdrop-blur-md">
+        <div className="pointer-events-auto absolute inset-0 flex overflow-y-auto bg-ink/45 p-4 backdrop-blur-md">
             <div role="dialog" aria-modal="true" aria-labelledby="pause-title"
-                className="flex w-full max-w-115 flex-col gap-3.5 rounded-[28px] bg-paper p-8.5 shadow-[0_8px_0_var(--color-edge),0_30px_60px_rgb(27_36_64/0.35)]">
-                <div className="mb-2.5 flex flex-col items-center gap-1">
-                    <h2 id="pause-title" className="font-display text-[52px] leading-none">Paused</h2>
+                className="m-auto grid w-full max-w-115 grid-cols-1 gap-3.5 rounded-[28px] bg-paper p-6 shadow-[0_8px_0_var(--color-edge),0_30px_60px_rgb(27_36_64/0.35)] sm:p-8.5 short:max-w-170 short:grid-cols-2 short:gap-3 short:p-5">
+                <div className="mb-2.5 flex flex-col items-center gap-1 text-center short:col-span-2 short:mb-0">
+                    <h2 id="pause-title" className="font-display text-[clamp(40px,12vw,52px)] leading-none short:text-[36px]">Paused</h2>
                     <p className="font-semibold text-muted">
                         {collected} of {total} pickups · {plural(deaths, "fall")} · {formatTime(seconds)}
                     </p>
                 </div>
-                <button ref={resume} type="button" onClick={() => setPaused(false)} className={`${block(true)} min-h-14 py-2.5 text-[23px]`}>
+                <button ref={resume} type="button" onClick={() => setPaused(false)} className={`${block(true)} min-h-14 py-2.5 text-[23px] short:min-h-12 short:text-[20px]`}>
                     <PlayIcon />Resume
                 </button>
                 <button type="button" onClick={respawn} className={item}><FlagIcon />Back to checkpoint</button>
@@ -90,26 +90,26 @@ function LevelComplete({ levelId, levelName }: { levelId: LevelId, levelName: st
 
     return (
         <div className="pointer-events-auto absolute inset-0 bg-linear-to-r from-cream/70 via-cream/25 to-cream/0">
-            <div className="absolute top-[clamp(24px,9vh,72px)] left-[clamp(20px,5.5vw,80px)] flex flex-col gap-1.5">
+            <div className="absolute top-[clamp(20px,9vh,72px)] left-[clamp(20px,5.5vw,80px)] flex flex-col gap-1.5 short:top-4">
                 <span className={`${eyebrow} text-sky-deep`}>{levelName} · {LEVELS[levelId].name}</span>
-                <h2 id="complete-title" className={`${logoText} text-[clamp(56px,7vw,96px)] leading-[0.95]`}>Flag<br />reached!</h2>
+                <h2 id="complete-title" className={`${logoText} text-[clamp(56px,7vw,96px)] leading-[0.95] short:text-[44px]`}>Flag<br />reached!</h2>
             </div>
 
             <div role="dialog" aria-modal="true" aria-labelledby="complete-title"
-                className="absolute right-4 bottom-[clamp(20px,9vh,72px)] left-4 flex max-w-130 flex-col gap-5 rounded-[28px] bg-paper p-7 shadow-[0_8px_0_var(--color-edge),0_30px_60px_rgb(27_36_64/0.25)] sm:right-auto sm:left-[clamp(20px,5.5vw,80px)]">
-                <dl className="grid grid-cols-[1fr_1.25fr_1fr] gap-3">
+                className="absolute right-4 bottom-[clamp(16px,9vh,72px)] left-4 flex max-w-130 flex-col gap-5 rounded-[28px] bg-paper p-5 shadow-[0_8px_0_var(--color-edge),0_30px_60px_rgb(27_36_64/0.25)] sm:right-auto sm:left-[clamp(20px,5.5vw,80px)] sm:p-7 short:gap-3 short:p-4 short:sm:right-4 short:sm:left-auto short:sm:w-[min(440px,55vw)]">
+                <dl className="grid grid-cols-[1fr_1.25fr_1fr] gap-2 sm:gap-3">
                     {[
                         ["Time", formatTime(elapsed)],
                         ["Pickups", <>{collected}<span className="text-xl text-subtle"> / {total}</span></>],
                         ["Falls", String(deaths)],
                     ].map(([label, value]) => (
-                        <div key={label as string} className="flex flex-col-reverse gap-0.5 rounded-2xl bg-white px-4.5 py-3.5 shadow-[0_4px_0_var(--color-edge-soft)]">
-                            <dd className="font-display text-[clamp(24px,3vw,32px)] leading-tight whitespace-nowrap tabular-nums">{value}</dd>
-                            <dt className="text-[13px] font-bold tracking-widest text-subtle uppercase">{label}</dt>
+                        <div key={label as string} className="flex flex-col-reverse gap-0.5 rounded-2xl bg-white px-3 py-2.5 shadow-[0_4px_0_var(--color-edge-soft)] sm:px-4.5 sm:py-3.5 short:py-2">
+                            <dd className="font-display text-[clamp(22px,3vw,32px)] leading-tight whitespace-nowrap tabular-nums">{value}</dd>
+                            <dt className="text-[12px] font-bold tracking-widest text-subtle uppercase sm:text-[13px]">{label}</dt>
                         </div>
                     ))}
                 </dl>
-                <p className="text-lg font-medium">{message}</p>
+                <p className="font-medium sm:text-lg short:text-base">{message}</p>
                 <div ref={actions} className="flex flex-wrap items-center gap-3.5">
                     {next ? (
                         <>
@@ -176,6 +176,7 @@ export default function Hud({ levelId, levelName, onRestart }: { levelId:LevelId
                         <div className={`${hudChip} flex items-center gap-2 py-1.5 pr-4 pl-2`}>
                             <span className="flex size-8.5 items-center justify-center rounded-[10px] bg-sky-tint text-sky-deep"><FallIcon /></span>
                             <span className="font-bold">{plural(deaths, "fall")}</span>
+                            <span className="font-bold text-subtle tabular-nums md:hidden">· {formatTime(seconds)}</span>
                         </div>
                     </div>
                     <div className={`${hudChip} hidden items-center gap-3.5 px-5 py-2 md:flex`}>

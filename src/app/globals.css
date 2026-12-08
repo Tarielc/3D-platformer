@@ -5,6 +5,9 @@
   --font-display: var(--font-lilita), var(--font-rubik), sans-serif;
 }
 
+/* Phones held sideways: wide enough for sm/md layouts but only ~350-450px tall. */
+@custom-variant short (@media (max-height: 32rem));
+
 /* "Above the clouds": cream and navy over golden-hour sky, with the level kit's block colours as accents. */
 @theme {
   --color-cream: #fcefe0;
