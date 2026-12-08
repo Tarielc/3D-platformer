@@ -7,6 +7,7 @@ import { ArrowIcon, FallIcon, FlagIcon, HeroIcon, HomeIcon, PauseIcon, PlayIcon,
 import { block, btnPrimary, eyebrow, hudChip, keycap, logoText } from "@/ui/styles"
 import { LevelId, LEVELS, nextLevel } from "../level/level"
 import Confetti from "./Confetti"
+import TouchControls from "./TouchControls"
 export const formatTime = (seconds: number) => {
     const s = Math.floor(seconds)
     return `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`
@@ -189,8 +190,9 @@ export default function Hud({ levelId, levelName, onRestart }: { levelId:LevelId
                 </div>
     
                 <CheckpointToast />
+                {!paused && <TouchControls />}
     
-                <div className="absolute bottom-9 left-10 hidden items-center gap-5 rounded-2xl bg-paper/85 px-4 py-2.5 text-sm font-semibold sm:flex">
+                <div className="absolute bottom-9 left-10 hidden items-center gap-5 rounded-2xl bg-paper/85 px-4 py-2.5 text-sm font-semibold sm:pointer-fine:flex">
                     <span className="flex items-center gap-1.5">{["W", "A", "S", "D"].map((k) => <kbd key={k} className={keycap}>{k}</kbd>)}Move</span>
                     <span className="flex items-center gap-1.5"><kbd className={`${keycap} min-w-16`}>Space</kbd>Jump</span>
                     <span className="flex items-center gap-1.5"><kbd className={keycap}>Esc</kbd>Pause</span>

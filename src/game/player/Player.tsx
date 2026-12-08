@@ -13,6 +13,7 @@ import FollowCamera from "./FollowCamera"
 import { SKINS, useSettingsStore } from "../store/settingsStore"
 import { xor } from "three/tsl"
 import { events } from "../events"
+import { touchInput } from "../input/touchInput"
 
 export type PlayerMotion = { velocity: THREE.Vector3, grounded: boolean, airTime: number }
 
@@ -96,9 +97,11 @@ export default function Player({spawn}:{spawn:Vec3}) {
         // Input becomes direction on the ground plane, relative to the camera
         camera.getWorldDirection(camForward).setY(0).normalize()
         camRight.crossVectors(camForward, UP)
+        const forward = Number(keys.forward) - Number(keys.back) + touchInput.y
+        const right = Number(keys.right) - Number(keys.left) + touchInput.x
         wish.set(0, 0, 0)
-            .addScaledVector(camForward, Number(keys.forward) - Number(keys.back))
-            .addScaledVector(camRight, Number(keys.right) - Number(keys.left))
+            .addScaledVector(camForward, forward)
+            .addScaledVector(camRight, right)
             
         if(wish.lengthSq() > 1) wish.normalize()
 
@@ -108,9 +111,10 @@ export default function Player({spawn}:{spawn:Vec3}) {
         m.velocity.z = THREE.MathUtils.damp(m.velocity.z, wish.z * TUNING.moveSpeed, accel, dt)
 
         // jump with feel variables
-        const jumpJustPressed = keys.jump && !j.held
-        const jumpJustReleased = !keys.jump && j.held
-        j.held = keys.jump
+        const jumpHeld = keys.jump || touchInput.jump
+        const jumpJustPressed = jumpHeld && !j.held
+        const jumpJustReleased = !jumpHeld && j.held
+        j.held = jumpHeld
         j.coyote = m.grounded ? TUNING.coyoteTime : j.coyote - dt
         j.buffer = jumpJustPressed ? TUNING.jumpBuffer : j.buffer - dt
 
