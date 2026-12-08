@@ -1,19 +1,25 @@
 "use client"
 
-import { use } from "react"
+import { use, useState } from "react"
 import dynamic from "next/dynamic"
+import Hud from "./hud/Hud"
 
 const Game = dynamic(() => import("./Game"), {
     ssr: false,
-    loading: () => <div className="grid h-dvh place-items-center">Loading...</div>
+    loading: () => <div className="grid h-dvh place-items-center text-subtle">Loading level…</div>
 })
 
+const levelName = (id: string) => id.replace(/^level-(\d+)$/, "Level $1")
 
 export default function GameClient({ level }: { level: Promise<string> }) {
     const levelId = use(level)
+    // Bumping the key remounts the game, which resets the level from scratch.
+    const [run, setRun] = useState(0)
+
     return (
-        <main className="h-dvh w-dvw">
-            <Game level={levelId} />
+        <main className="relative h-dvh w-dvw overflow-hidden bg-dusk">
+            <Game key={run} level={levelId} />
+            <Hud key={`hud-${run}`} levelName={levelName(levelId)} onRestart={() => setRun((r) => r + 1)} />
         </main>
     )
 }

@@ -53,7 +53,7 @@ export default function Player({spawn}:{spawn:Vec3}) {
 
     useEffect(() => {
         return useGameStore.subscribe((s, prev) => {
-            if(s.deaths === prev.deaths || !body.current) return
+            if(s.respawns === prev.respawns || !body.current) return
             const p = toCenter(s.checkpoint ?? spawn)
             body.current.setTranslation(p, true)
             body.current.setNextKinematicTranslation(p)

@@ -1,5 +1,5 @@
 import { Environment, KeyboardControls, StatsGl } from "@react-three/drei"
-import { Canvas } from "@react-three/fiber"
+import { Canvas, useFrame } from "@react-three/fiber"
 import { CuboidCollider, Physics, RigidBody } from "@react-three/rapier";
 import { Suspense } from "react";
 import { TUNING } from "./config/tuning";
@@ -12,23 +12,34 @@ import Player from "./player/Player";
 
 const isDev = process.env.NODE_ENV === 'development'
 
+/** Counts play time while the game is running. */
+function GameClock(){
+    useFrame((_, dt) => {
+        const s = useGameStore.getState()
+        if (!s.paused && !s.levelComplete && s.spawn) s.tick(Math.min(dt, 1))
+    })
+    return null
+}
+
 function SpawnPlayer(){
     const spawn = useGameStore((s) => s.spawn)
     return spawn ? <Player spawn={spawn} /> : null
 }
 
 export default function Game({level} : {level: string}) {
+    const frozen = useGameStore((s) => s.paused || s.levelComplete)
     if (!isLevelId(level)) return <div className="grid h-dvh place-items-center">Unknown level: {level}</div>
 
     return (
         <KeyboardControls map={KEY_MAP}>
             <Canvas shadows dpr={[1, 2]} camera={{position: [0, 6, 12], fov: 60}}>
-                {isDev && <StatsGl className="stats-gl absolute" />}
+                {isDev && <StatsGl className="stats-gl absolute top-auto! right-4! bottom-20! left-auto!" />}
 
+                <GameClock />
                 <Suspense fallback={null}>
                     <Environment preset="sunset" />
                     <directionalLight castShadow position={[5, 10, 5]} intensity={1.5} />
-                    <Physics timeStep={1/60} interpolate gravity={[0, TUNING.gravity, 0]} debug={isDev}>
+                    <Physics timeStep={1/60} paused={frozen} interpolate gravity={[0, TUNING.gravity, 0]} debug={isDev}>
 
                         <LevelComponent id={level}/>
                         <SpawnPlayer />

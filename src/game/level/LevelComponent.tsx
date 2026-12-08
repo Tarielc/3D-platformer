@@ -38,8 +38,9 @@ export default function LevelComponent({id}: {id: LevelId}) {
     }, [level, collected])
 
     useEffect(() => {
-        const {resetLevel, setSpawn} = useGameStore.getState()
+        const {resetLevel, setSpawn, setTotalPickups} = useGameStore.getState()
         resetLevel()
+        setTotalPickups(level.pickups.length)
         setSpawn(level.spawn)
     }, [level])
 
