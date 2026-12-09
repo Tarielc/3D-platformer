@@ -44,4 +44,4 @@ next-env.d.ts
 __pycache__/
 
 # assets local files
-assets-src/
+/assets-src
