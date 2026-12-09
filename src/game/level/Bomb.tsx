@@ -37,6 +37,7 @@ export default function Bomb({bomb}:{bomb:Interactable}) {
         if (phase.current !== "armed") return
         phase.current = "fuse"
         timer.current = BOMB.fuseTime
+        events.emit("fuse", {position: bomb.position})
     }
 
     useFrame(() => {

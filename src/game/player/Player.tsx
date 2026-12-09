@@ -124,6 +124,7 @@ export default function Player({spawn}:{spawn:Vec3}) {
             m.velocity.y = TUNING.jumpVelocity
             j.buffer = 0
             j.coyote = 0
+            events.emit("jump", {})
         }
         if(pendingLaunch.current !== null){
             m.velocity.y = pendingLaunch.current
@@ -140,6 +141,7 @@ export default function Player({spawn}:{spawn:Vec3}) {
         kcc.computeColliderMovement(col, delta, rapier.QueryFilterFlags.EXCLUDE_SENSORS)
         const move = kcc.computedMovement()
         m.grounded = kcc.computedGrounded()
+        if (m.grounded && m.airTime > 0.15) events.emit("land", {speed:-m.velocity.y})
         m.airTime = m.grounded ? 0 : m.airTime + dt
         if(m.velocity.y > 0 && move.y < delta.y * 0.5) m.velocity.y = 0
 

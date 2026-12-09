@@ -12,13 +12,21 @@ export const DEFAULT_SKIN_ID = "robot"
 
 type Settings = {
     skin: SkinId,
-    setSkin: (s:SkinId) => void
+    musicVolume: number,
+    sfxVolume: number,
+    setSkin: (s:SkinId) => void,
+    setMusicVolume: (v:number) => void,
+    setSfxVolume: (v:number) => void
 }
 
 export const useSettingsStore = create<Settings>()(
     persist((set) => ({
         skin: DEFAULT_SKIN_ID,
-        setSkin: (skin) => set({skin})
+        musicVolume: 0.5,
+        sfxVolume: 0.8,
+        setSkin: (skin) => set({skin}),
+        setMusicVolume: (musicVolume) => set({musicVolume}),
+        setSfxVolume: (sfxVolume) => set({sfxVolume})
     }), {
         name: "settings"
     })

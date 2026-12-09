@@ -4,6 +4,7 @@ import { use, useState } from "react"
 import dynamic from "next/dynamic"
 import Hud from "./hud/Hud"
 import { isLevelId } from "./level/level"
+import GameAudio from "./audio/GameAudio"
 
 const Game = dynamic(() => import("./Game"), {
     ssr: false,
@@ -21,6 +22,7 @@ export default function GameClient({ level }: { level: Promise<string> }) {
 
     return (
         <main className="relative h-dvh w-full overflow-hidden bg-linear-to-b from-[#8fbbe8] via-[#dfe7f0] to-[#f6dcc4]">
+            <GameAudio levelId={levelId} />
             <Game key={`${levelId}-${run}`} level={levelId} />
             <Hud key={`hud-${levelId}-${run}`} levelId={levelId} levelName={levelName(levelId)} onRestart={() => setRun((r) => r + 1)} />
         </main>

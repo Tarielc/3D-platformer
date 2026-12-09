@@ -8,6 +8,7 @@ import { block, btnPrimary, eyebrow, hudChip, keycap, logoText } from "@/ui/styl
 import { LevelId, LEVELS, nextLevel } from "../level/level"
 import Confetti from "./Confetti"
 import TouchControls from "./TouchControls"
+import VolumeSliders from "./VolumeSliders"
 export const formatTime = (seconds: number) => {
     const s = Math.floor(seconds)
     return `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`
@@ -68,6 +69,7 @@ function PauseMenu({ levelId, onRestart }: { levelId: LevelId, onRestart: () => 
                 <button type="button" onClick={onRestart} className={item}><RestartIcon />Restart level</button>
                 <Link href={`/select?from=${levelId}`} className={item}><HeroIcon />Change hero</Link>
                 <Link href="/" className={item}><HomeIcon />Quit to title</Link>
+                <VolumeSliders />
             </div>
         </div>
     )

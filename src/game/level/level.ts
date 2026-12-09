@@ -1,7 +1,7 @@
 export const LEVELS = {
-    "level-1": {model: "/models/level-1.glb", scene: "Level_01", name: "Floating islands", blurb: "your first flag"},
-    "level-2": {model: "/models/level-2.glb", scene: "Level_02", name: "Pipeline Lagoon", blurb: "don't touch the water"},
-    "level-3": {model: "/models/level-3.glb", scene: "Level_03", name: "Rainbow Tower", blurb: "climb to the summit"},
+    "level-1": {model: "/models/level-1.glb", scene: "Level_01", name: "Floating islands", blurb: "your first flag", music: "/audio/music.mp3"},
+    "level-2": {model: "/models/level-2.glb", scene: "Level_02", name: "Pipeline Lagoon", blurb: "don't touch the water", music: "/audio/music.mp3"},
+    "level-3": {model: "/models/level-3.glb", scene: "Level_03", name: "Rainbow Tower", blurb: "climb to the summit", music: "/audio/music.mp3"},
 } as const
 
 export type LevelId = keyof typeof LEVELS

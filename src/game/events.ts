@@ -2,7 +2,10 @@ import { Vec3 } from "./config/tuning"
 
 type GameEvents = {
     launch: {velocity: number},
-    explosion: {position: Vec3, radius: number}
+    explosion: {position: Vec3, radius: number},
+    jump: {},
+    land: {speed: number},
+    fuse: {position: Vec3}
 }
 
 type Handler<K extends keyof GameEvents> = (event: GameEvents[K]) => void
